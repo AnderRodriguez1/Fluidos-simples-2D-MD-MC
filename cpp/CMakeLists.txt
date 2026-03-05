@@ -1,0 +1,31 @@
+cmake_minimum_required(VERSION 3.15)
+project(mdmc_core LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+find_package(pybind11 REQUIRED)
+
+pybind11_add_module(mdmc_core
+    src/bindings.cpp
+    src/particle.cpp
+)
+# Que el .pyd se genere directamente en python/mdmc/ (no hace falta copiarlo a mano)
+set_target_properties(mdmc_core PROPERTIES
+    LIBRARY_OUTPUT_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/../python/mdmc"
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/../python/mdmc"
+)
+# Tanto para Release, Debug, etc. en generadores multi-config (Visual Studio)
+foreach(config DEBUG RELEASE MINSIZEREL RELWITHDEBINFO)
+    set_target_properties(mdmc_core PROPERTIES
+        LIBRARY_OUTPUT_DIRECTORY_${config} "${CMAKE_CURRENT_SOURCE_DIR}/../python/mdmc"
+        RUNTIME_OUTPUT_DIRECTORY_${config} "${CMAKE_CURRENT_SOURCE_DIR}/../python/mdmc"
+    )
+endforeach()
+
+target_include_directories(mdmc_core PRIVATE include)
+
+# MSVC no define ssize_t (es POSIX). pybind11 3.x lo necesita.
+if(MSVC)
+    target_compile_definitions(mdmc_core PRIVATE ssize_t=ptrdiff_t)
+endif()
