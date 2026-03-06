@@ -1,38 +1,47 @@
+// bindings.cpp
+// Este archivo se encarga de definir las funciones y clases que se van a exponer a python usando pybind11. Por ejemplo, la clase system (y
+// las demas) se define en system.h y se implementa en system.cpp, pero aqui se "define" su version de python, es decir, se le dice a 
+// pybind11 que queremos que la clase sea accesible desde python, y que sus atributos y funciones miembro sean accesibles tambien. 
+// Es como un puente entre el codigo C++ y el codigo Python.
+
+// Para definir una clase o una funcion que se va a exponer a python, se utiliza la sintaxis de pybind11, que es bastante sencilla. Por ejemplo, para definir la clase System, se hace lo siguiente:
+// Con py::class_<System>(m, "System") se le dice a pybind11 que queremos definir una clase llamada System en el modulo m 
+// (que es el modulo que estamos definiendo, en este caso mdmc_core). Luego, con .def(py::init<int, double, double>()) 
+// se le dice a pybind11 que queremos que la clase tenga un constructor que reciba un int y dos doubles (que son los 
+// parametros del constructor de la clase System). Luego, con .def_readonly("num_particles", &System::num_particles) 
+// se le dice a pybind11 que queremos que el atributo num_particles de la clase System sea accesible desde python como 
+// un atributo de solo lectura. Y asi sucesivamente para el resto de atributos y funciones miembro de la clase System.
+// Para definir una funcion externa a una clase, se usa m.def("nombre_funcion", &funcion, "docstring de la funcion") 
+// en vez de la tabulacion y .def() que se usa para las clases. 
+
+// Se usa def_readonly para las variables de la clase porque lo que interesa es que python solo observe los valores,
+// pero no los modifique, eso se hace en el codigo C++.
+
+
 #include <pybind11/pybind11.h>
 #include <pybind11/stl.h>       // Convierte automaticamente vector<> <-> list de Python
-#include "particle.h"
+#include "system.h"
 #include <vector>
 #include <cmath>
 #include <numeric>
 
 namespace py = pybind11;
 
-// --- Registro del modulo pybind11 ---
-
 PYBIND11_MODULE(mdmc_core, m) {
     m.doc() = "MDMC: Modulo C++ para simulaciones de Mecanica Estadistica";
 
-    // Funciones
-    m.def("dot_product", &dot_product, "Producto escalar de dos vectores",
-          py::arg("a"), py::arg("b"));
-
-    m.def("distance_pbc", &distance_pbc,
-          "Distancia entre dos puntos 2D con condiciones duras de contorno",
-          py::arg("r1"), py::arg("r2"));
-
-    // Clase Particle
-    py::class_<Particle>(m, "Particle")
-        .def(py::init<double>(), py::arg("mass") = 1.0)
-        .def_readwrite("x", &Particle::x)
-        .def_readwrite("y", &Particle::y)
-        .def_readwrite("vx", &Particle::vx)
-        .def_readwrite("vy", &Particle::vy)
-        .def_readwrite("mass", &Particle::mass)
-        .def("kinetic_energy", &Particle::kinetic_energy,
-             "Calcula la energia cinetica: 0.5 * m * v^2")
-        .def("__repr__", &Particle::repr);
-
-    m.def("total_kinetic_energy", &total_kinetic_energy,
-          "Energia cinetica total de una lista de particulas",
-          py::arg("particles"));
+    // Registro de la clase System
+    py::class_<System>(m, "System", "Clase que representa el sistema de partículas")
+      .def(py::init<int, double, double>(), "Constructor de System",
+           py::arg("num_particles"), py::arg("density"), py::arg("temperature"))
+      .def_readonly("num_particles", &System::num_particles, "Número de partículas en el sistema")
+      .def_readonly("side_length", &System::side_length, "Lado de la caja (asumiendo caja cuadrada)")
+      .def_readonly("density", &System::density, "Densidad del sistema")
+      .def_readonly("temperature", &System::temperature, "Temperatura del sistema")
+      .def_readonly("x", &System::x, "Posiciones x de las partículas")
+      .def_readonly("y", &System::y, "Posiciones y de las partículas")
+      .def_readonly("vx", &System::vx, "Velocidades x de las partículas")
+      .def_readonly("vy", &System::vy, "Velocidades y de las partículas")
+      .def("initialize_particles", &System::initialize_particles, "Inicializa las posiciones de las partículas");
+      
 }

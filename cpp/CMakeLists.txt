@@ -8,18 +8,18 @@ find_package(pybind11 REQUIRED)
 
 pybind11_add_module(mdmc_core
     src/bindings.cpp
-    src/particle.cpp
+    src/system.cpp
 )
 # Que el .pyd se genere directamente en python/mdmc/ (no hace falta copiarlo a mano)
 set_target_properties(mdmc_core PROPERTIES
-    LIBRARY_OUTPUT_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/../python/mdmc"
-    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/../python/mdmc"
+    LIBRARY_OUTPUT_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/../python_jupyter/mdmc"
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/../python_jupyter/mdmc"
 )
 # Tanto para Release, Debug, etc. en generadores multi-config (Visual Studio)
 foreach(config DEBUG RELEASE MINSIZEREL RELWITHDEBINFO)
     set_target_properties(mdmc_core PROPERTIES
-        LIBRARY_OUTPUT_DIRECTORY_${config} "${CMAKE_CURRENT_SOURCE_DIR}/../python/mdmc"
-        RUNTIME_OUTPUT_DIRECTORY_${config} "${CMAKE_CURRENT_SOURCE_DIR}/../python/mdmc"
+        LIBRARY_OUTPUT_DIRECTORY_${config} "${CMAKE_CURRENT_SOURCE_DIR}/../python_jupyter/mdmc"
+        RUNTIME_OUTPUT_DIRECTORY_${config} "${CMAKE_CURRENT_SOURCE_DIR}/../python_jupyter/mdmc"
     )
 endforeach()
 
