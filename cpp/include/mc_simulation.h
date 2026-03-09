@@ -20,7 +20,8 @@ class MCSimulation {
 
     double get_eta() const { return eta; }
     double get_acceptance_rate() const;
-    double get_total_moves() const { return total_moves; }
+    double get_total_moves() const { return total_moves; } // Por ahora es un poco absurdo, porque siempre va a ser N, pero 
+                                                           // lo dejo por si acaso
 
 
 };

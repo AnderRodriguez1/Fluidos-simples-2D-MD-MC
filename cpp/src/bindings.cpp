@@ -21,6 +21,8 @@
 #include <pybind11/pybind11.h>
 #include <pybind11/stl.h>       // Convierte automaticamente vector<> <-> list de Python
 #include "system_1D.h"
+#include "mc_simulation.h"
+#include "observables.h"
 #include <vector>
 #include <cmath>
 #include <numeric>
@@ -42,5 +44,26 @@ PYBIND11_MODULE(mdmc_core, m) {
       .def_property_readonly("x", &System::get_x, "Posiciones x de las partículas")
       .def_property_readonly("vx", &System::get_vx, "Velocidades x de las partículas")
       .def("initialize_particles", &System::initialize_particles, "Inicializa las posiciones de las partículas");
+
+    py::class_<MCSimulation>(m, "MCSimulation", "Clase encargada de la simulacion de Monte Carlo")
+      .def(py::init<System&, double, int>(), "Constructor de MCSimulation",
+           py::arg("system"), py::arg("eta"), py::arg("seed") = std::random_device{}())
+      .def("mc_step", &MCSimulation::mc_step, "Realiza un paso de Monte Carlo")
+      .def("adjust_eta", &MCSimulation::adjust_eta, "Ajusta el valor de eta",
+           py::arg("target_acceptance_rate") = 0.5)
+      .def_property_readonly("eta", &MCSimulation::get_eta, "Valor de eta")
+      .def_property_readonly("acceptance_rate", &MCSimulation::get_acceptance_rate, "Tasa de aceptación del último paso Monte Carlo")
+      .def_property_readonly("total_moves", &MCSimulation::get_total_moves, "Movimientos totales realizados");
+     
+    py::class_<Observables>(m, "Observables", "Clase encargada de los observables a medir")
+      .def(py::init<System&, double>(), "Constructor de Observables",
+           py::arg("system"), py::arg("delta_x"))
+      .def("accumulate", &Observables::accumulate, "Acumula valores en el vector b")
+      .def("get_density", &Observables::get_density, "Calcula la densidad por celda M_i -> n(x)")
+      .def_property_readonly("delta_x", &Observables::get_delta_x, "Valor de delta_x")
+      .def_property_readonly("M", &Observables::get_M, "Valor de M")
+      .def_property_readonly("b_vector", &Observables::get_b_vector, "Valor del vector b");
+
+     
       
 }
