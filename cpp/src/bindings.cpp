@@ -20,7 +20,7 @@
 
 #include <pybind11/pybind11.h>
 #include <pybind11/stl.h>       // Convierte automaticamente vector<> <-> list de Python
-#include "system.h"
+#include "system_1D.h"
 #include <vector>
 #include <cmath>
 #include <numeric>
@@ -34,14 +34,13 @@ PYBIND11_MODULE(mdmc_core, m) {
     py::class_<System>(m, "System", "Clase que representa el sistema de partículas")
       .def(py::init<int, double, double>(), "Constructor de System",
            py::arg("num_particles"), py::arg("density"), py::arg("temperature"))
-      .def_readonly("num_particles", &System::num_particles, "Número de partículas en el sistema")
-      .def_readonly("side_length", &System::side_length, "Lado de la caja (asumiendo caja cuadrada)")
-      .def_readonly("density", &System::density, "Densidad del sistema")
-      .def_readonly("temperature", &System::temperature, "Temperatura del sistema")
-      .def_readonly("x", &System::x, "Posiciones x de las partículas")
-      .def_readonly("y", &System::y, "Posiciones y de las partículas")
-      .def_readonly("vx", &System::vx, "Velocidades x de las partículas")
-      .def_readonly("vy", &System::vy, "Velocidades y de las partículas")
+      .def_property_readonly("num_particles", &System::get_num_particles, "Número de partículas en el sistema")
+      .def_property_readonly("num_particles_w_walls", &System::get_num_particles_w_walls, "Número de partículas incluyendo las paredes")
+      .def_property_readonly("length", &System::get_length, "Longitud del sistema")
+      .def_property_readonly("density", &System::get_density, "Densidad del sistema")
+      .def_property_readonly("temperature", &System::get_temperature, "Temperatura del sistema")
+      .def_property_readonly("x", &System::get_x, "Posiciones x de las partículas")
+      .def_property_readonly("vx", &System::get_vx, "Velocidades x de las partículas")
       .def("initialize_particles", &System::initialize_particles, "Inicializa las posiciones de las partículas");
       
 }
