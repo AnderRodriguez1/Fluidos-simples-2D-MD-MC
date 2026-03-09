@@ -9,6 +9,7 @@ find_package(pybind11 REQUIRED)
 pybind11_add_module(mdmc_core
     src/bindings.cpp
     src/system_1D.cpp
+    src/mc_simulation.cpp
 )
 # Que el .pyd se genere directamente en python/mdmc/ (no hace falta copiarlo a mano)
 set_target_properties(mdmc_core PROPERTIES

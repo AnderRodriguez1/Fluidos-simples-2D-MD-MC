@@ -1,0 +1,26 @@
+#pragma once
+#include "system_1D.h"
+#include <random>
+
+class MCSimulation {
+    private:
+    System& system; // Sistema, se referencia, no se copia
+    double eta; // Amplitud del ruido
+    int accepted_moves; // Contador de movimientos aceptados
+    int total_moves; // Contador de movimientos totales
+    std::mt19937 rng; // Generador de números aleatorios
+    std::normal_distribution<double> gauss; // Distribución normal para el ruido
+    std::uniform_int_distribution<int> particle_dist; // Distribución uniforme para elegir partícula
+
+    public:
+    MCSimulation(System& system, double eta, unsigned int seed=std::random_device{}());
+    void mc_step(); // Devuelve la tasa de aceptación del paso de Monte Carlo
+
+    void adjust_eta(double target_acceptance_rate=0.5);
+
+    double get_eta() const { return eta; }
+    double get_acceptance_rate() const;
+    double get_total_moves() const { return total_moves; }
+
+
+};
