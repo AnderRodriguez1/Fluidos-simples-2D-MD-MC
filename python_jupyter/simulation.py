@@ -6,7 +6,7 @@ def run_simulation(num_particles, initial_density, delta_x, eta, warm_up_steps, 
                    tolerance=0.05, seed=None):
     """
     Funcion encargada de ejecutar la simulacion de Monte Carlo.
-
+    
     Args:
         - num_particles: numero de particulas
         - initial_density: densidad inicial del sistema
@@ -15,27 +15,36 @@ def run_simulation(num_particles, initial_density, delta_x, eta, warm_up_steps, 
         - warm_up_steps: número de pasos de calentamiento (equilibración)
         - simulation_steps: número de pasos de simulación (toma de datos)
     Returns:
-        - observables: diccionario con los observables calculados durante la simulación (por ahora solo n(x))
+        - observables: diccionario con los observables calculados durante la simulación (por ahora solo n(x)
     """
-    # Inicializar el sistema con las condiciones dadas (la temperatura se fija a 1.0)
     system = mdmc.System(num_particles, initial_density, temperature=1.0)
-
     observables = mdmc.Observables(system, delta_x)
+    
     if seed is None:
         seed = np.random.randint(1, 2**31 - 1)
     mc_simulation = mdmc.MCSimulation(system, eta, seed)
 
     observables_dict = {}
-    max_steps = 10**6  # Número máximo de pasos para ajustar eta
+    max_steps = 10**6  
     steps = 0
+    
+    successful_acceptance = 0
+    required_successes = 10
 
-    while (abs(mc_simulation.acceptance_rate - target_acceptance_rate) > tolerance and steps < max_steps):
+    while successful_acceptance < required_successes and steps < max_steps:
         mc_simulation.mc_step()
-        mc_simulation.adjust_eta(target_acceptance_rate)
         steps += 1
-        if steps == max_steps:
-            print("Warning: Maximuma number of steps reached while trying to adjust eta. Final acceptance rate: {:.2f}".format(mc_simulation.acceptance_rate))
-    print(f"Eta adjusted (Eta: {mc_simulation.eta}), final acceptance rate: {mc_simulation.acceptance_rate:.2f} after {steps} steps.")
+        
+        if abs(mc_simulation.acceptance_rate - target_acceptance_rate) <= tolerance:
+            successful_acceptance += 1
+        else:
+            successful_acceptance = 0 
+            mc_simulation.adjust_eta(target_acceptance_rate)
+            
+    if steps >= max_steps:
+        print(f"Warning: Maximum number of steps reached while trying to adjust eta. Final acceptance rate: {mc_simulation.acceptance_rate:.2f}")
+    else:
+        print(f"Eta adjusted (Eta: {mc_simulation.eta:.4f}), acceptance rate: {mc_simulation.acceptance_rate:.3f} after {steps} steps.")
 
     pbar = tqdm.tqdm(total=warm_up_steps + simulation_steps, desc=f"Running simulation, density: {initial_density}")
 
@@ -52,4 +61,3 @@ def run_simulation(num_particles, initial_density, delta_x, eta, warm_up_steps, 
     observables_dict['density'] = density_vector
 
     return observables_dict
-    

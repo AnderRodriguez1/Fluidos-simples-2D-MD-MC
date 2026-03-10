@@ -5,7 +5,7 @@ MCSimulation::MCSimulation(System& system, double eta, unsigned int seed):
     eta(eta),
     rng(seed),
     gauss(0.0, 1.0), // Distribucion normal que luego se multiplicara por eta
-    particle_dist(2, system.get_num_particles_w_walls() - 1), // Distribucion uniforme para elegir particula, excluyendo las paredes
+    particle_dist(1, system.get_num_particles()), // Distribucion uniforme para elegir particula, excluyendo las paredes
     accepted_moves(0), 
     total_moves(0) 
     {}

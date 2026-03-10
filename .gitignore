@@ -44,6 +44,7 @@ Thumbs.db
 *.log
 .env
 *.tmp
+tempCode*
 
 results/
 
