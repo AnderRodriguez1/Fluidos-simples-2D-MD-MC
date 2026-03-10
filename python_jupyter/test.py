@@ -10,7 +10,7 @@ import matplotlib.patches as patches
 def test_system():
     try:
         # Sistema de cuatro particulas (variables cogidas para que den enteros)
-        system = mdmc_core.System(num_particles=41, density=0.9, temperature=1.0)
+        system = mdmc_core.System(num_particles=41, density=0.7, temperature=1.0)
         # Verificar que el sistema se inicializa correctamente
         print(f"system.num_particles: {system.num_particles}")
         print(f"system.x: {system.x}")

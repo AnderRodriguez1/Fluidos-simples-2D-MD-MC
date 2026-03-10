@@ -25,9 +25,9 @@ def run_simulation(num_particles, initial_density, delta_x, eta, warm_up_steps, 
     mc_simulation = mdmc.MCSimulation(system, eta, seed)
 
     observables_dict = {}
+
     max_steps = 10**6  
     steps = 0
-    
     successful_acceptance = 0
     required_successes = 10
 

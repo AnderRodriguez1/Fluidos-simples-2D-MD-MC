@@ -13,6 +13,7 @@ def main():
     warm_up_steps = 10**5
     simulation_steps = 10**7
     os.makedirs(RESULTS_DIR, exist_ok=True)
+    
     for density in densities:
         results = simulation.run_simulation(num_particles, density, delta_x, eta, warm_up_steps, simulation_steps)
         np.savez(os.path.join(RESULTS_DIR, f"density_{density:.3f}.npz"), 

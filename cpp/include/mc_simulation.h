@@ -14,8 +14,8 @@ class MCSimulation {
 
     public:
     MCSimulation(System& system, double eta, unsigned int seed=std::random_device{}());
-    void mc_step(); // Devuelve la tasa de aceptación del paso de Monte Carlo
-
+    void mc_step(); // Realiza un paso de Monte Carlo, hace N intentos de movimiento
+    
     void adjust_eta(double target_acceptance_rate=0.5);
 
     double get_eta() const { return eta; }
