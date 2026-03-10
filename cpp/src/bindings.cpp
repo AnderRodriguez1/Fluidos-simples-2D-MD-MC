@@ -4,7 +4,8 @@
 // pybind11 que queremos que la clase sea accesible desde python, y que sus atributos y funciones miembro sean accesibles tambien. 
 // Es como un puente entre el codigo C++ y el codigo Python.
 
-// Para definir una clase o una funcion que se va a exponer a python, se utiliza la sintaxis de pybind11, que es bastante sencilla. Por ejemplo, para definir la clase System, se hace lo siguiente:
+// Para definir una clase o una funcion que se va a exponer a python, se utiliza la sintaxis de pybind11, que es bastante sencilla. 
+// Por ejemplo, para definir la clase System, se hace lo siguiente:
 // Con py::class_<System>(m, "System") se le dice a pybind11 que queremos definir una clase llamada System en el modulo m 
 // (que es el modulo que estamos definiendo, en este caso mdmc_core). Luego, con .def(py::init<int, double, double>()) 
 // se le dice a pybind11 que queremos que la clase tenga un constructor que reciba un int y dos doubles (que son los 
