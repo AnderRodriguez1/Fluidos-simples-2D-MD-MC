@@ -52,6 +52,8 @@ PYBIND11_MODULE(mdmc_core, m) {
       .def("mc_step", &MCSimulation::mc_step, "Realiza un paso de Monte Carlo")
       .def("adjust_eta", &MCSimulation::adjust_eta, "Ajusta el valor de eta",
            py::arg("target_acceptance_rate") = 0.5)
+      .def("run", &MCSimulation::run, "Corre la simulación por un número dado de pasos",
+           py::arg("steps"), py::arg("obs") = nullptr)
       .def_property_readonly("eta", &MCSimulation::get_eta, "Valor de eta")
       .def_property_readonly("acceptance_rate", &MCSimulation::get_acceptance_rate, "Tasa de aceptación del último paso Monte Carlo")
       .def_property_readonly("total_moves", &MCSimulation::get_total_moves, "Movimientos totales realizados");

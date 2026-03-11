@@ -14,20 +14,29 @@ MCSimulation::MCSimulation(System& system, double eta, unsigned int seed):
 void MCSimulation::mc_step() {
     int total_tries = system.get_num_particles(); // Se intentan N movimientos por paso Monte Carlo
     accepted_moves = 0;
-    total_moves = 0;
+    total_moves = total_tries;
+    const auto& x = system.get_x(); // Para evitar llamadas repetidas a system.get_x() dentro del bucle
     for (int attempt = 0; attempt < total_tries; attempt++){
         // Elegir una particula al azar
         int particle_index = particle_dist(rng);
         // Proponer un movimiento aleatorio
         double dx = eta * gauss(rng); // Movimiento aleatorio con distribucion normal
-        double new_x = system.get_x()[particle_index] + dx;
+        double new_x = x[particle_index] + dx;
         // Verificar el movimiento
-        if (new_x - system.get_x()[particle_index-1] > 1 && system.get_x()[particle_index+1] - new_x > 1){
+        if (new_x - x[particle_index-1] > 1 && x[particle_index+1] - new_x > 1){
             // Aceptar el movimiento
             system.set_x(particle_index, new_x);
             accepted_moves ++;
         }
-        total_moves ++;
+    }
+}
+
+void MCSimulation::run(int steps, Observables* obs) {
+    for (int i = 0; i < steps; i++){
+        mc_step();
+        if (obs) {
+            obs->accumulate(system.get_x()); // Registrar las observables después de cada paso
+        }
     }
 }
 

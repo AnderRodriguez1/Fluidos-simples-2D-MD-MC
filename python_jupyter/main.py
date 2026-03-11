@@ -8,10 +8,10 @@ RESULTS_DIR = os.path.join(BASE_DIR, "..", "results")
 def main():
     num_particles = 41
     densities = [0.5, 0.7, 0.9]
-    delta_x = 0.01
+    delta_x = 0.001
     eta = 0.25
     warm_up_steps = 10**5
-    simulation_steps = 10**7
+    simulation_steps = 10**8
     os.makedirs(RESULTS_DIR, exist_ok=True)
     
     for density in densities:

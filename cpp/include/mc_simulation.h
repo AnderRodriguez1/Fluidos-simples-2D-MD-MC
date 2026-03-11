@@ -1,5 +1,6 @@
 #pragma once
 #include "system_1D.h"
+#include "observables.h"
 #include <random>
 
 class MCSimulation {
@@ -15,7 +16,8 @@ class MCSimulation {
     public:
     MCSimulation(System& system, double eta, unsigned int seed=std::random_device{}());
     void mc_step(); // Realiza un paso de Monte Carlo, hace N intentos de movimiento
-    
+    void run(int steps, Observables* obs = nullptr); // Corre la simulación por un número dado de pasos
+
     void adjust_eta(double target_acceptance_rate=0.5);
 
     double get_eta() const { return eta; }

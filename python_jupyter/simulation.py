@@ -46,16 +46,25 @@ def run_simulation(num_particles, initial_density, delta_x, eta, warm_up_steps, 
     else:
         print(f"Eta adjusted (Eta: {mc_simulation.eta:.4f}), acceptance rate: {mc_simulation.acceptance_rate:.3f} after {steps} steps.")
 
-    pbar = tqdm.tqdm(total=warm_up_steps + simulation_steps, desc=f"Running simulation, density: {initial_density}")
+    chunk_size = 10000
+    with tqdm.tqdm(total=warm_up_steps + simulation_steps, desc=f"Density: {initial_density}") as pbar:
+        for _ in range(warm_up_steps // chunk_size):
+            mc_simulation.run(chunk_size)
+            pbar.update(chunk_size)
+        # pasos restantes
+        remaining = warm_up_steps % chunk_size
+        if remaining > 0:
+            mc_simulation.run(remaining)
+            pbar.update(remaining)
+        
+        for _ in range(simulation_steps // chunk_size):
+            mc_simulation.run(chunk_size, observables)
+            pbar.update(chunk_size)
 
-    for _ in range(warm_up_steps):
-        mc_simulation.mc_step()
-        pbar.update(1)
-    
-    for _ in range(simulation_steps):
-        mc_simulation.mc_step()
-        observables.accumulate(system.x)
-        pbar.update(1)
+        remaining = simulation_steps % chunk_size
+        if remaining > 0:
+            mc_simulation.run(remaining, observables)
+            pbar.update(remaining)
 
     density_vector = observables.get_density()
     observables_dict['density'] = density_vector
