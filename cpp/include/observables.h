@@ -7,18 +7,22 @@ class Observables {
     System& system; // Referencia al sistema para acceder a sus datos
 
     double delta_x; // Anchura de la discretización del sistema
+    double delta_r; // Anchura de bin para la correlacion de pares g(r)
     double L; // Longitud del sistema, se obtiene del sistema
     int M; // Número de celdas en la discretización, se calcula a partir de L y delta_x
+    int M_g; // Numero de bins para g(r)
     std::vector<double> b_vector; // Vector b para el calculo de la densidad
+    std::vector<double> g_vector; // Histograma acumulado para g(r)
     int num_mc_steps; // Contador de pasos de Monte Carlo para normalizar el vector b
 
     public:
-    Observables(System& system, double delta_x);
+    Observables(System& system, double delta_x, double delta_r = 0.1);
     double get_delta_x() const { return delta_x; }
     int get_M() const { return M; }
     std::vector<double> get_b_vector() const { return b_vector; }
 
     void accumulate(const std::vector<double>& x_vector); // Va acumulando el vector b
     std::vector<double> get_density(); // Devuelve la densidad
+    std::vector<double> get_g_r(); // Devuelve la funcion de correlacion de pares g(r)
 
 };

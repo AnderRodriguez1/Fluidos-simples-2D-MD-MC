@@ -59,10 +59,11 @@ PYBIND11_MODULE(mdmc_core, m) {
       .def_property_readonly("total_moves", &MCSimulation::get_total_moves, "Movimientos totales realizados");
      
     py::class_<Observables>(m, "Observables", "Clase encargada de los observables a medir")
-      .def(py::init<System&, double>(), "Constructor de Observables",
-           py::arg("system"), py::arg("delta_x"))
+      .def(py::init<System&, double, double>(), "Constructor de Observables",
+           py::arg("system"), py::arg("delta_x"), py::arg("delta_r") = 0.1)
       .def("accumulate", &Observables::accumulate, "Acumula valores en el vector b")
       .def("get_density", &Observables::get_density, "Calcula la densidad por celda M_i -> n(x)")
+      .def("get_g_r", &Observables::get_g_r, "Calcula la funcion de correlacion de pares g(r)")
       .def_property_readonly("delta_x", &Observables::get_delta_x, "Valor de delta_x")
       .def_property_readonly("M", &Observables::get_M, "Valor de M")
       .def_property_readonly("b_vector", &Observables::get_b_vector, "Valor del vector b");

@@ -1,0 +1,3 @@
+/Users/alejandrotrebol/Desktop/CARRERA/CUARTO CURSO/SEGUNDO CUATRIMESTRE/MECÁNICA            ESTADÍSTICA/Proyecto-Mecanica-Estadistica/cpp/build-debug/CMakeFiles/mdmc_core.dir
+/Users/alejandrotrebol/Desktop/CARRERA/CUARTO CURSO/SEGUNDO CUATRIMESTRE/MECÁNICA            ESTADÍSTICA/Proyecto-Mecanica-Estadistica/cpp/build-debug/CMakeFiles/edit_cache.dir
+/Users/alejandrotrebol/Desktop/CARRERA/CUARTO CURSO/SEGUNDO CUATRIMESTRE/MECÁNICA            ESTADÍSTICA/Proyecto-Mecanica-Estadistica/cpp/build-debug/CMakeFiles/rebuild_cache.dir

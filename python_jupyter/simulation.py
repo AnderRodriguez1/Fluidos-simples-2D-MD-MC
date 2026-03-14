@@ -3,7 +3,7 @@ import tqdm
 import numpy as np
 
 def run_simulation(num_particles, initial_density, delta_x, eta, warm_up_steps, simulation_steps, target_acceptance_rate=0.5,
-                   tolerance=0.05, seed=None):
+                   tolerance=0.05, seed=None, delta_r=0.1):
     """
     Funcion encargada de ejecutar la simulacion de Monte Carlo.
     
@@ -14,11 +14,12 @@ def run_simulation(num_particles, initial_density, delta_x, eta, warm_up_steps, 
         - eta: amplitud de la gaussiana para la función de aceptación
         - warm_up_steps: número de pasos de calentamiento (equilibración)
         - simulation_steps: número de pasos de simulación (toma de datos)
+        - delta_r: ancho de bin para calcular g(r)
     Returns:
-        - observables: diccionario con los observables calculados durante la simulación (por ahora solo n(x)
+        - observables: diccionario con observables calculados durante la simulación
     """
     system = mdmc.System(num_particles, initial_density, temperature=1.0)
-    observables = mdmc.Observables(system, delta_x)
+    observables = mdmc.Observables(system, delta_x, delta_r)
     
     if seed is None:
         seed = np.random.randint(1, 2**31 - 1)
@@ -67,6 +68,8 @@ def run_simulation(num_particles, initial_density, delta_x, eta, warm_up_steps, 
             pbar.update(remaining)
 
     density_vector = observables.get_density()
+    g_r_vector = observables.get_g_r()
     observables_dict['density'] = density_vector
+    observables_dict['g_r'] = g_r_vector
 
     return observables_dict

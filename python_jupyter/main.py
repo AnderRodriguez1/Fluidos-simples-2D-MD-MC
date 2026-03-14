@@ -9,18 +9,21 @@ def main():
     num_particles = 41
     densities = [0.5, 0.7, 0.9]
     delta_x = 0.001
+    delta_r = 0.05
     eta = 0.25
     warm_up_steps = 10**5
     simulation_steps = 10**8
     os.makedirs(RESULTS_DIR, exist_ok=True)
     
     for density in densities:
-        results = simulation.run_simulation(num_particles, density, delta_x, eta, warm_up_steps, simulation_steps)
+        results = simulation.run_simulation(num_particles, density, delta_x, eta, warm_up_steps, simulation_steps, delta_r=delta_r)
         np.savez(os.path.join(RESULTS_DIR, f"density_{density:.3f}.npz"), 
                 density_vector = results['density'],
+                g_r_vector = results['g_r'],
                 initial_density = np.array(density),
                 num_particles=np.array(num_particles),
                 delta_x=np.array(delta_x),
+                delta_r=np.array(delta_r),
                 L=np.array(num_particles/density),
                 warm_up_steps=np.array(warm_up_steps),
                 simulation_steps=np.array(simulation_steps))
