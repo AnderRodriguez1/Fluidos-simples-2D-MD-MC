@@ -43,8 +43,11 @@ PYBIND11_MODULE(mdmc_core, m) {
       .def_property_readonly("density", &System::get_density, "Densidad del sistema")
       .def_property_readonly("temperature", &System::get_temperature, "Temperatura del sistema")
       .def_property_readonly("x", &System::get_x, "Posiciones x de las partículas")
-      .def_property_readonly("vx", &System::get_vx, "Velocidades x de las partículas")
-      .def("initialize_particles", &System::initialize_particles, "Inicializa las posiciones de las partículas");
+      .def("initialize_particles", &System::initialize_particles, "Inicializa las posiciones de las partículas")
+      .def("set_x", &System::set_x, "Establece la posición x de la partícula i",
+           py::arg("i"), py::arg("new_x"))
+      .def("set_density", &System::set_density, "Establece la densidad del sistema",
+           py::arg("new_density"));
 
     py::class_<MCSimulation>(m, "MCSimulation", "Clase encargada de la simulacion de Monte Carlo")
       .def(py::init<System&, double, int>(), "Constructor de MCSimulation",

@@ -1,5 +1,8 @@
+// Implementación de la clase MCSimulation
+
 #include "mc_simulation.h"
 
+// Constructor de MCSimulation
 MCSimulation::MCSimulation(System& system, double eta, unsigned int seed):
     system(system), 
     eta(eta),
@@ -10,7 +13,8 @@ MCSimulation::MCSimulation(System& system, double eta, unsigned int seed):
     total_moves(0) 
     {}
 
-
+// Paso MC, se escogen N particulas al azar, se les propone un movimiento aleatorio, y se acepta o rechaza segun si se solapan o 
+// no con las particulas vecinas
 void MCSimulation::mc_step() {
     int total_tries = system.get_num_particles(); // Se intentan N movimientos por paso Monte Carlo
     accepted_moves = 0;
@@ -30,7 +34,8 @@ void MCSimulation::mc_step() {
         }
     }
 }
-
+// Se hacen un número dado de pasos Monte Carlo, y si se le pasa un puntero a Observables, se acumulan las observables después de cada paso
+// Esto permite usar la misma función para la fase de calentamiento y la fase de medida
 void MCSimulation::run(int steps, Observables* obs) {
     for (int i = 0; i < steps; i++){
         mc_step();
@@ -39,12 +44,12 @@ void MCSimulation::run(int steps, Observables* obs) {
         }
     }
 }
-
+// Devuelve la tasa de aceptación del último paso Monte Carlo
 double MCSimulation::get_acceptance_rate() const {
     if (total_moves == 0) return 0.0;
     return static_cast<double>(accepted_moves) / total_moves;
 }
-
+// Ajusta el valor de eta
 void MCSimulation::adjust_eta(double target_acceptance_rate) {
     eta = eta * (get_acceptance_rate() / target_acceptance_rate);
 }

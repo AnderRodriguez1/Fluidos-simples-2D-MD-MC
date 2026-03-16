@@ -1,7 +1,5 @@
 """
 Test del modulo mdmc_core (C++ con pybind11).
-Ejecutar desde la carpeta donde esta el archivo .pyd:
-    python test_mdmc.py
 """
 from mdmc import mdmc_core
 import matplotlib.pyplot as plt

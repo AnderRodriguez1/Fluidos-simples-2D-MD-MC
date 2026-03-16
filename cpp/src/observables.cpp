@@ -1,7 +1,9 @@
+// Implementación de la clase Observables
+
 #include "observables.h"
 #include <vector>
 #include <cmath>
-
+// Constructor de Observables
 Observables::Observables(System& system, double target_delta_x, double target_delta_r) :
     system(system),
     delta_r(target_delta_r),
@@ -10,11 +12,13 @@ Observables::Observables(System& system, double target_delta_x, double target_de
         M = std::round(L / target_delta_x); // Calcular el número de celdas a partir de L y delta_x
         delta_x = L / M; // Recalcular delta_x para que encaje exactamente en L
         b_vector.assign(M, 0.0); // Inicializar el vector b con M ceros
-        M_g = static_cast<int>(L / delta_r);
-        g_vector.assign(M_g, 0.0);
+        M_g = static_cast<int>(L / delta_r); // Calcular el número de bins para g(r) a partir de L y delta_r
+        g_vector.assign(M_g, 0.0); // Inicializar el vector g con M_g ceros
     }
-
+// Acumula el vector b y el vector g(r) a partir de las posiciones x_vector de las partículas en un paso Monte Carlo. 
+// Se llama después de cada paso Monte Carlo para ir acumulando las observables.
 void Observables::accumulate(const std::vector<double>& x_vector) {
+    // Acumular b
     for (int i = 1; i <= system.get_num_particles(); i++) { // Iterar sobre las partículas, excluyendo las paredes
         double x = x_vector[i];
         int cell_index = int(x / delta_x) + 1;
@@ -37,7 +41,7 @@ void Observables::accumulate(const std::vector<double>& x_vector) {
 
     num_mc_steps++;
 }
-
+// Devuelve la densidad a partir del vector b acumulado, normalizando por el número de pasos Monte Carlo y el ancho de la celda
 std::vector<double> Observables::get_density() {
     std::vector<double> density(M, 0.0);
     for (int i = 0; i < M; i++){
@@ -45,7 +49,7 @@ std::vector<double> Observables::get_density() {
     }
     return density;
 }
-
+// Calcula g(r) a partir del histograma acumulado, normalizando por el número de pasos Monte Carlo y el número de pares ideales en cada bin
 std::vector<double> Observables::get_g_r() {
     std::vector<double> g_normalized(M_g, 0.0);
     if (num_mc_steps == 0) {

@@ -1,3 +1,8 @@
+"""
+Codigo principal para ejecutar la simulación, llama a simulation.run_simulation() con los parámetros deseados y guarda los
+resultados en archivos .npz para su posterior análisis.
+"""
+
 import simulation
 import numpy as np
 import os

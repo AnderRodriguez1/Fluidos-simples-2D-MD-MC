@@ -1,26 +1,25 @@
+// Implementación de la clase System
+
 #include "system_1D.h"
 #include <cmath>
 #include <stdexcept>
-
+// Constructor de System, se le pasa el número de partículas, la densidad, y la temperatura. A partir de esto se calcula la longitud
 System::System(int num_particles, double density, double temperature)
     : num_particles(num_particles), num_particles_w_walls(num_particles + 2), density(density), temperature(temperature){
 
         if (density <= 0.0 || num_particles <= 0 || temperature <= 0.0) {
             throw std::invalid_argument("Density, number of particles and temperature must be positive.");
         }
-        // En este caso, he puesto el lado como variable (conociendo N y la densidad deseada, se calcula L)
-        // Se podría cambiar para que lo que se calcule sea otra cosa fácilmente
+        // Calcular la longitud del sistema a partir del número de partículas y la densidad
         length = static_cast<double>(num_particles) / density;
 
-        // Esto me lo ha dicho gemini, es reservar memoria de antemano para los vectores, al parecer mejora el rendimiento
-        // Para las posiciones se usa reserve ya que asi permite inicializar el vector manualmente, para las velocidades se usa
-        // assign porque se inicializan a 0.0, entonces asi se asigna el tamaño y el valor a la vez
+        // Se reserva espacio para las posiciones de las partículas, incluyendo las paredes, para evitar reallocations durante la simulación
         x.reserve(num_particles_w_walls);
-        vx.assign(num_particles_w_walls, 0.0);
 
-        initialize_particles();
+        initialize_particles(); // Inicializar las posiciones de las partículas equispaciadas
     };
 
+// Inicializa las posiciones de las particulas equispaciadas, con la primera y última partícula en los extremos de la caja (paredes)
 void System::initialize_particles() {
     // Limpiar posiciones previas para que se pueda llamar varias veces sin duplicar
     x.clear();
@@ -39,4 +38,19 @@ void System::initialize_particles() {
             x.push_back(spacing * (i - 0.5)); // Posición x centrada en la celda
         }
     }
+}
+// Setter para la densidad, también actualiza la longitud del sistema al cambiar la densidad
+void System::set_density(double new_density) { 
+    if (new_density <= 0.0) {
+        throw std::invalid_argument("Density must be positive.");
+    }
+    density = new_density; 
+    length = static_cast<double>(num_particles) / density; // Actualizar el tamaño de la caja al cambiar la densidad
+}
+// Setter para la posición x de la partícula i
+void System::set_x(int i, double new_x) { 
+    if (i < 0 || i >= num_particles_w_walls) {
+        throw std::out_of_range("Particle index out of range.");
+    }
+    x[i] = new_x; 
 }

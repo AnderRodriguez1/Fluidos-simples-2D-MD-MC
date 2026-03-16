@@ -1,3 +1,8 @@
+"""
+Codigo que incluye la funcion encargada de ejecutar la simulacion de Monte Carlo, utilizando el modulo mdmc_core 
+(C++ con pybind11) para la parte computacional y gestionando el proceso de ajuste de eta y toma de datos.
+"""
+
 from mdmc import mdmc_core as mdmc
 import tqdm
 import numpy as np
