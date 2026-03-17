@@ -9,7 +9,7 @@ find_package(pybind11 REQUIRED)
 
 pybind11_add_module(mdmc_core
     src/bindings.cpp
-    src/system_1D.cpp
+    src/system_2D.cpp
     src/mc_simulation.cpp
     src/observables.cpp
 )

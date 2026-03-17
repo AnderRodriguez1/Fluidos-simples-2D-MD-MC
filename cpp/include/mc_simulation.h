@@ -3,7 +3,7 @@
 // aproximadamente del 50%.
 
 #pragma once
-#include "system_1D.h"
+#include "system_2D.h"
 #include "observables.h"
 #include <random>
 

@@ -21,7 +21,7 @@
 
 #include <pybind11/pybind11.h>
 #include <pybind11/stl.h>       // Convierte automaticamente vector<> <-> list de Python
-#include "system_1D.h"
+#include "system_2D.h"
 #include "mc_simulation.h"
 #include "observables.h"
 #include <vector>
@@ -38,14 +38,22 @@ PYBIND11_MODULE(mdmc_core, m) {
       .def(py::init<int, double, double>(), "Constructor de System",
            py::arg("num_particles"), py::arg("density"), py::arg("temperature"))
       .def_property_readonly("num_particles", &System::get_num_particles, "Número de partículas en el sistema")
-      .def_property_readonly("num_particles_w_walls", &System::get_num_particles_w_walls, "Número de partículas incluyendo las paredes")
-      .def_property_readonly("length", &System::get_length, "Longitud del sistema")
+      .def_property_readonly("side_length", &System::get_side_length, "Longitud del lado del sistema")
       .def_property_readonly("density", &System::get_density, "Densidad del sistema")
       .def_property_readonly("temperature", &System::get_temperature, "Temperatura del sistema")
       .def_property_readonly("x", &System::get_x, "Posiciones x de las partículas")
+      .def_property_readonly("y", &System::get_y, "Posiciones y de las partículas")
+      .def_property_readonly("vx", &System::get_vx, "Velocidades x de las partículas")
+      .def_property_readonly("vy", &System::get_vy, "Velocidades y de las partículas")
       .def("initialize_particles", &System::initialize_particles, "Inicializa las posiciones de las partículas")
       .def("set_x", &System::set_x, "Establece la posición x de la partícula i",
            py::arg("i"), py::arg("new_x"))
+      .def("set_y", &System::set_y, "Establece la posición y de la partícula i",
+           py::arg("i"), py::arg("new_y"))
+      .def("set_vx", &System::set_vx, "Establece la velocidad x de la partícula i",
+           py::arg("i"), py::arg("new_vx"))
+      .def("set_vy", &System::set_vy, "Establece la velocidad y de la partícula i",
+           py::arg("i"), py::arg("new_vy"))
       .def("set_density", &System::set_density, "Establece la densidad del sistema",
            py::arg("new_density"));
 

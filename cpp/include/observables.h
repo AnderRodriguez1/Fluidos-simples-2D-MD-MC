@@ -1,7 +1,7 @@
 // Observables, clase encargada de calcular los observables del sistema, como la densidad y la función de correlación de par g(|x|).
 
 #pragma once
-#include "system_1D.h"
+#include "system_2D.h"
 #include <vector>
 
 class Observables {

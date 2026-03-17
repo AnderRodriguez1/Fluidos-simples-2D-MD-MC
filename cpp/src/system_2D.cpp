@@ -1,0 +1,79 @@
+// Implementación de la clase System
+
+#include "system_2D.h"
+#include <cmath>
+#include <stdexcept>
+// Constructor de System, se le pasa el número de partículas, la densidad, y la temperatura. A partir de esto se calcula la longitud
+System::System(int num_particles, double density, double temperature)
+    : num_particles(num_particles), density(density), temperature(temperature){
+
+        if (density <= 0.0 || num_particles <= 0 || temperature <= 0.0) {
+            throw std::invalid_argument("Density, number of particles and temperature must be positive.");
+        }
+        // Calcular la longitud del sistema a partir del número de partículas y la densidad
+        side_length = sqrt(static_cast<double>(num_particles) / density);
+
+        // Se reserva espacio para las posiciones de las partículas, incluyendo las paredes, para evitar reallocations durante la simulación
+        x.reserve(num_particles);
+        y.reserve(num_particles);
+        vx.assign(num_particles, 0.0); // Inicializar velocidades a cero
+        vy.assign(num_particles, 0.0);
+
+        initialize_particles(); // Inicializar las posiciones de las partículas equispaciadas
+    };
+
+// Inicializa las posiciones de las particulas equispaciadas, con la primera y última partícula en los extremos de la caja (paredes)
+void System::initialize_particles() {
+    // Limpiar posiciones previas para que se pueda llamar varias veces sin duplicar
+    x.clear();
+    y.clear();
+
+    // Inicializar las posiciones de las partículas 
+    int n_side = ceil(sqrt(num_particles)); // Número de partículas por lado, redondeado hacia arriba
+    double spacing = side_length / n_side; // Espaciado entre partículas
+    for (int i = 0; i < (n_side) && (int)x.size() < num_particles; i++){
+        for (int j = 0; j < (n_side); j++){
+            x.push_back(i * spacing + spacing / 2.0); // Posición x de la partícula, centrada en su celda
+            y.push_back(j * spacing + spacing / 2.0); // Posición y de la partícula, centrada en su celda
+            if (x.size() >= num_particles) {
+                break; // Detener si ya se han inicializado todas las partículas
+            }
+        }
+    }
+}
+// Setter para la densidad, también actualiza la longitud del sistema al cambiar la densidad
+void System::set_density(double new_density) { 
+    if (new_density <= 0.0) {
+        throw std::invalid_argument("Density must be positive.");
+    }
+    density = new_density; 
+    side_length = sqrt(static_cast<double>(num_particles) / density); // Actualizar el tamaño de la caja al cambiar la densidad
+}
+// Setter para la posición x de la partícula i
+void System::set_x(int i, double new_x) { 
+    if (i < 0 || i >= num_particles) {
+        throw std::out_of_range("Particle index out of range.");
+    }
+    x[i] = new_x; 
+}
+
+void System::set_y(int i, double new_y) { 
+    if (i < 0 || i >= num_particles) {
+        throw std::out_of_range("Particle index out of range.");
+    }
+    y[i] = new_y; 
+}
+
+void System::set_vx(int i, double new_vx) { 
+    if (i < 0 || i >= num_particles) {
+        throw std::out_of_range("Particle index out of range.");
+    }
+    vx[i] = new_vx; 
+}
+
+void System::set_vy(int i, double new_vy) { 
+    if (i < 0 || i >= num_particles) {
+        throw std::out_of_range("Particle index out of range.");
+    }
+    vy[i] = new_vy; 
+}

@@ -7,7 +7,7 @@
 Observables::Observables(System& system, double target_delta_x, double target_delta_r) :
     system(system),
     delta_r(target_delta_r),
-    L(system.get_length()),
+    L(system.get_side_length()),
     num_mc_steps(0) {
         M = std::round(L / target_delta_x); // Calcular el número de celdas a partir de L y delta_x
         delta_x = L / M; // Recalcular delta_x para que encaje exactamente en L
