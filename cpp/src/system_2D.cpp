@@ -130,3 +130,25 @@ double System::total_energy() const{
      }
     return total_energy;
 }
+
+void System::initialize_velocities(){
+    std::normal_distribution<double> normal_dist(0.0, sqrt(temperature)); // Distribución normal para velocidades según la MB
+    for (int i = 0; i < num_particles; i++){
+        vx[i] = normal_dist(rng); // Velocidad x de la partícula i
+        vy[i] = normal_dist(rng); // Velocidad y de la partícula i
+    }
+    double kinetic_energy = compute_kinetic_energy();
+    double lambda = sqrt((num_particles * temperature) / kinetic_energy); // Factor de escala para ajustar la energía cinética a la temperatura deseada
+    for (int i = 0; i < num_particles; i++){
+        vx[i] *= lambda; // Escalar la velocidad x de la partícula i
+        vy[i] *= lambda; // Escalar la velocidad y de la partícula i
+    }
+}
+
+double System::compute_kinetic_energy() const{
+    double kinetic_energy = 0.0;
+    for (int i = 0; i < num_particles; i++){
+        kinetic_energy += 0.5 * (vx[i] * vx[i] + vy[i] * vy[i]); // Energía cinética de la partícula i
+    }
+    return kinetic_energy;
+}

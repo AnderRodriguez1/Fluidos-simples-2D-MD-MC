@@ -28,6 +28,8 @@ class System{
     std::uniform_real_distribution<double> uniform_dist; // Distribución uniforme para inicializar posiciones aleatorias
 
     double r_int;
+
+    double compute_kinetic_energy() const;
    
 
     public:
@@ -57,6 +59,8 @@ class System{
 
     // Inicializa las particulas aleatoriamente para dinamica molecular (asegurando no solapar)
     void initialize_particles_random();
+
+    void initialize_velocities(); // Inicializa las velocidades de las partículas con una MB
 
     // Potencial entre dos particulas
     double pair_potential_energy(double x1, double y1, double x2, double y2) const; 

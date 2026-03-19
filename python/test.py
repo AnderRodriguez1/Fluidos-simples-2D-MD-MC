@@ -11,6 +11,7 @@ def test_system():
         # Crear sistema 2D e inicializar particulas en una malla dentro de la caja.
         system = mdmc_core.System(num_particles=100, density=0.3, temperature=1.0, r_int=1.0)
         system.initialize_particles_random()
+        system.initialize_velocities()
 
         # Verificar que el sistema se inicializa correctamente.
         print(f"system.num_particles: {system.num_particles}")
@@ -38,6 +39,27 @@ def test_system():
                 alpha=0.8
             )
             ax.add_patch(particle)
+
+        # Escalar flechas para que la mayor tenga longitud visual controlada.
+        max_speed = max(math.hypot(vxi, vyi) for vxi, vyi in zip(system.vx, system.vy))
+        arrow_length_target = 1.5 * particle_radius
+        velocity_scale = (arrow_length_target / max_speed) if max_speed > 0 else 0.0
+        u = [vxi * velocity_scale for vxi in system.vx]
+        v = [vyi * velocity_scale for vyi in system.vy]
+
+        ax.quiver(
+            system.x,
+            system.y,
+            u,
+            v,
+            angles='xy',
+            scale_units='xy',
+            scale=1,
+            color='tab:red',
+            width=0.004,
+            alpha=0.9,
+            zorder=3
+        )
 
         ax.set_xlim(0, system.side_length)
         ax.set_ylim(0, system.side_length)

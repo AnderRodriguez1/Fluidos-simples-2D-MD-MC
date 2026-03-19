@@ -48,6 +48,7 @@ PYBIND11_MODULE(mdmc_core, m) {
       .def_property_readonly("r_int", &System::get_r_int, "Radio de interacción, que se puede usar para definir el umbral de solapamiento en la inicialización aleatoria de partículas")
       .def("initialize_particles", &System::initialize_particles, "Inicializa las posiciones de las partículas")
       .def("initialize_particles_random", &System::initialize_particles_random, "Inicializa las posiciones de las partículas aleatoriamente, asegurando que no se solapen")
+      .def("initialize_velocities", &System::initialize_velocities, "Inicializa las velocidades de las partículas con una distribución de Maxwell-Boltzmann")
       .def("set_x", &System::set_x, "Establece la posición x de la partícula i",
            py::arg("i"), py::arg("new_x"))
       .def("set_y", &System::set_y, "Establece la posición y de la partícula i",
