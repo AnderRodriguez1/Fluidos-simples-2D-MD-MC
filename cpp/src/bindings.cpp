@@ -80,12 +80,13 @@ PYBIND11_MODULE(mdmc_core, m) {
       .def_property_readonly("total_moves", &MCSimulation::get_total_moves, "Movimientos totales realizados");
 
     py::class_<MDSimulation>(m, "MDSimulation", "Clase encargada de la simulacion de Dinamica Molecular")
-      .def(py::init<System&, double>(), "Constructor de MDSimulation",
-           py::arg("system"), py::arg("dt"))
+      .def(py::init<System&, double, double>(), "Constructor de MDSimulation",
+           py::arg("system"), py::arg("dt"), py::arg("tau"))
       .def("md_step", &MDSimulation::md_step, "Realiza un paso de dinámica molecular")
       .def("run", &MDSimulation::run, "Corre la simulación por un número dado de pasos",
            py::arg("steps"), py::arg("obs") = nullptr)
-      .def_property_readonly("dt", &MDSimulation::get_dt, "Valor del paso de tiempo dt");
+      .def_property_readonly("dt", &MDSimulation::get_dt, "Valor del paso de tiempo dt")
+      .def_property_readonly("tau", &MDSimulation::get_tau, "Valor del tiempo de relajación tau del termostato de Berendsen");
      
     py::class_<Observables>(m, "Observables", "Clase encargada de los observables a medir")
       .def(py::init<System&, double, double>(), "Constructor de Observables",

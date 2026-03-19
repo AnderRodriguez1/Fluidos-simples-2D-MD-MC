@@ -3,6 +3,9 @@
 #include "system_2D.h"
 #include <cmath>
 #include <stdexcept>
+#include <algorithm>
+#include <numeric>
+
 // Constructor de System, se le pasa el número de partículas, la densidad, y la temperatura. A partir de esto se calcula la longitud
 System::System(int num_particles, double density, double temperature, unsigned int seed, double r_int)
     : num_particles(num_particles), density(density), temperature(temperature), rng(seed), uniform_dist(0.0, 1.0), r_int(r_int) {
@@ -142,6 +145,13 @@ void System::initialize_velocities(){
     for (int i = 0; i < num_particles; i++){
         vx[i] *= lambda; // Escalar la velocidad x de la partícula i
         vy[i] *= lambda; // Escalar la velocidad y de la partícula i
+    }
+
+    double center_mass_velocity_x = std::accumulate(vx.begin(), vx.end(), 0.0) / num_particles; // Velocidad x del centro de masa
+    double center_mass_velocity_y = std::accumulate(vy.begin(), vy.end(), 0.0) / num_particles; // Velocidad y del centro de masa
+    for (int i = 0; i < num_particles; i++){
+        vx[i] -= center_mass_velocity_x; // Restar la velocidad del centro de masa a la velocidad x de la partícula i
+        vy[i] -= center_mass_velocity_y; // Restar la velocidad del centro de masa a la velocidad y de la partícula i
     }
 }
 

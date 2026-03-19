@@ -72,4 +72,10 @@ class System{
     // Energia cinetica total del sistema
     double total_kinetic_energy() const;
 
+    // Extras para MD
+    std::vector<double>& get_x_ref() { return x; }
+    std::vector<double>& get_y_ref() { return y; }
+    std::vector<double>& get_vx_ref() { return vx; }
+    std::vector<double>& get_vy_ref() { return vy; }
+
 };
