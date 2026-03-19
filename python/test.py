@@ -21,10 +21,8 @@ def test_system():
         print(f"system.vy: {system.vy}")
         print(f"system.side_length: {system.side_length}")
         print(f"system.r_int: {system.r_int}")
-        print(f"system.energy: {system.total_energy()}")
-
-        
-
+        print(f"system.potential_energy: {system.total_potential_energy()}")
+        print(f"system.kinetic_energy: {system.total_kinetic_energy()}")
 
         # Radio visual aproximado segun densidad areal: rho = N*pi*r^2 / L^2.
         particle_radius = system.r_int / 2

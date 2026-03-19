@@ -23,6 +23,7 @@
 #include <pybind11/stl.h>       // Convierte automaticamente vector<> <-> list de Python
 #include "system_2D.h"
 #include "mc_simulation.h"
+#include "md_simulation.h"
 #include "observables.h"
 #include <vector>
 #include <cmath>
@@ -61,7 +62,10 @@ PYBIND11_MODULE(mdmc_core, m) {
            py::arg("new_density"))
       .def("pair_potential_energy", &System::pair_potential_energy, "Calcula la energía de interacción entre dos partículas",
            py::arg("x1"), py::arg("y1"), py::arg("x2"), py::arg("y2"))
-      .def("total_energy", &System::total_energy, "Calcula la energía total del sistema");
+      .def("compute_kinetic_energy", &System::compute_kinetic_energy, "Calcula la energía cinética de la partícula i",
+           py::arg("i"))
+      .def("total_potential_energy", &System::total_potential_energy, "Calcula la energía total del sistema")
+      .def("total_kinetic_energy", &System::total_kinetic_energy, "Calcula la energía cinética total del sistema");
 
     py::class_<MCSimulation>(m, "MCSimulation", "Clase encargada de la simulacion de Monte Carlo")
       .def(py::init<System&, double, unsigned int>(), "Constructor de MCSimulation",
@@ -74,6 +78,14 @@ PYBIND11_MODULE(mdmc_core, m) {
       .def_property_readonly("eta", &MCSimulation::get_eta, "Valor de eta")
       .def_property_readonly("acceptance_rate", &MCSimulation::get_acceptance_rate, "Tasa de aceptación del último paso Monte Carlo")
       .def_property_readonly("total_moves", &MCSimulation::get_total_moves, "Movimientos totales realizados");
+
+    py::class_<MDSimulation>(m, "MDSimulation", "Clase encargada de la simulacion de Dinamica Molecular")
+      .def(py::init<System&, double>(), "Constructor de MDSimulation",
+           py::arg("system"), py::arg("dt"))
+      .def("md_step", &MDSimulation::md_step, "Realiza un paso de dinámica molecular")
+      .def("run", &MDSimulation::run, "Corre la simulación por un número dado de pasos",
+           py::arg("steps"), py::arg("obs") = nullptr)
+      .def_property_readonly("dt", &MDSimulation::get_dt, "Valor del paso de tiempo dt");
      
     py::class_<Observables>(m, "Observables", "Clase encargada de los observables a medir")
       .def(py::init<System&, double, double>(), "Constructor de Observables",

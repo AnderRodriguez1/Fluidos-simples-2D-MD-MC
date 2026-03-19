@@ -117,7 +117,7 @@ double System::pair_potential_energy(double x1, double y1, double x2, double y2)
     return r_inv * r_inv * r_inv; 
 }
 
-double System::total_energy() const{
+double System::total_potential_energy() const{
     // Calcular la energia total del sistema sumando las energias de interaccion entre todas las parejas de particulas
     double total_energy = 0.0;
     const auto& x = get_x();
@@ -137,7 +137,7 @@ void System::initialize_velocities(){
         vx[i] = normal_dist(rng); // Velocidad x de la partícula i
         vy[i] = normal_dist(rng); // Velocidad y de la partícula i
     }
-    double kinetic_energy = compute_kinetic_energy();
+    double kinetic_energy = total_kinetic_energy();
     double lambda = sqrt((num_particles * temperature) / kinetic_energy); // Factor de escala para ajustar la energía cinética a la temperatura deseada
     for (int i = 0; i < num_particles; i++){
         vx[i] *= lambda; // Escalar la velocidad x de la partícula i
@@ -145,10 +145,17 @@ void System::initialize_velocities(){
     }
 }
 
-double System::compute_kinetic_energy() const{
+double System::total_kinetic_energy() const{
     double kinetic_energy = 0.0;
     for (int i = 0; i < num_particles; i++){
-        kinetic_energy += 0.5 * (vx[i] * vx[i] + vy[i] * vy[i]); // Energía cinética de la partícula i
+        kinetic_energy += compute_kinetic_energy(i); // Energía cinética de la partícula i
     }
     return kinetic_energy;
+}
+
+double System::compute_kinetic_energy(int i) const{
+    if (i < 0 || i >= num_particles) {
+        throw std::out_of_range("Particle index out of range.");
+    }
+    return 0.5 * (vx[i] * vx[i] + vy[i] * vy[i]);
 }

@@ -11,6 +11,7 @@ pybind11_add_module(mdmc_core
     src/bindings.cpp
     src/system_2D.cpp
     src/mc_simulation.cpp
+    src/md_simulation.cpp
     src/observables.cpp
 )
 # Que el .pyd se genere directamente en python/mdmc/ (no hace falta copiarlo a mano)

@@ -28,8 +28,6 @@ class System{
     std::uniform_real_distribution<double> uniform_dist; // Distribución uniforme para inicializar posiciones aleatorias
 
     double r_int;
-
-    double compute_kinetic_energy() const;
    
 
     public:
@@ -65,7 +63,13 @@ class System{
     // Potencial entre dos particulas
     double pair_potential_energy(double x1, double y1, double x2, double y2) const; 
 
-    // Energia total del sistema
-    double total_energy() const;
+    // Energia cinetica de la particula i
+    double compute_kinetic_energy(int i) const;
+
+    // Energia potencial total del sistema
+    double total_potential_energy() const;
+    
+    // Energia cinetica total del sistema
+    double total_kinetic_energy() const;
 
 };
