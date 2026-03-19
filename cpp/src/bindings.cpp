@@ -55,7 +55,10 @@ PYBIND11_MODULE(mdmc_core, m) {
       .def("set_vy", &System::set_vy, "Establece la velocidad y de la partícula i",
            py::arg("i"), py::arg("new_vy"))
       .def("set_density", &System::set_density, "Establece la densidad del sistema",
-           py::arg("new_density"));
+           py::arg("new_density"))
+      .def("pair_potential_energy", &System::pair_potential_energy, "Calcula la energía de interacción entre dos partículas",
+           py::arg("x1"), py::arg("y1"), py::arg("x2"), py::arg("y2"))
+      .def("total_energy", &System::total_energy, "Calcula la energía total del sistema");
 
     py::class_<MCSimulation>(m, "MCSimulation", "Clase encargada de la simulacion de Monte Carlo")
       .def(py::init<System&, double, unsigned int>(), "Constructor de MCSimulation",

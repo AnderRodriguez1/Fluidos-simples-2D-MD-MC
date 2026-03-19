@@ -77,3 +77,25 @@ void System::set_vy(int i, double new_vy) {
     }
     vy[i] = new_vy; 
 }
+
+double System::pair_potential_energy(double x1, double y1, double x2, double y2) const{
+    // Implementación de la energía de interacción entre dos partículas
+    double distance_squared = (x1 - x2) * (x1 - x2) + (y1 - y2) * (y1 - y2);
+    // Potencial de Lennard-Jones simplificado, solo la parte repulsiva
+    double r_inv = 1.0 / distance_squared; // 1/r^2
+    return r_inv * r_inv * r_inv; 
+}
+
+double System::total_energy() const{
+    // Calcular la energia total del sistema sumando las energias de interaccion entre todas las parejas de particulas
+    double total_energy = 0.0;
+    const auto& x = get_x();
+    const auto& y = get_y();
+
+    for (int i = 0; i < num_particles; i++){
+        for (int j = i + 1; j < num_particles; j++){
+            total_energy += pair_potential_energy(x[i], y[i], x[j], y[j]);
+        }
+     }
+    return total_energy;
+}

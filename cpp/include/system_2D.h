@@ -44,6 +44,12 @@ class System{
     void set_vy(int i, double new_vy); // Setter para la velocidad y de la partícula i
 
     // Incializa las posiciones de las particulas equispaciadas, con la primera y última partícula en los extremos de la caja (paredes)
-    void initialize_particles(); 
+    void initialize_particles();
+
+    // Potencial entre dos particulas
+    double pair_potential_energy(double x1, double y1, double x2, double y2) const; 
+
+    // Energia total del sistema
+    double total_energy() const;
 
 };

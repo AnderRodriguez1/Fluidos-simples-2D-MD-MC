@@ -3,7 +3,7 @@
 #pragma once
 #include "system_2D.h"
 #include <vector>
-
+// Hay que añadir el calculo de la energia media, la clase system ya tiene system.total_energy(), asi que se puede llamar a eso y luego normalizar
 class Observables {
     // Misma explicacón para private/public que en MCSimulation, aunque en este caso, como no hay ningún valor que se pueda 
     // modificar, no hay ningún setter, solo getters.

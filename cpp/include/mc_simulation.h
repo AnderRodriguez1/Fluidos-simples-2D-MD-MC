@@ -24,7 +24,6 @@ class MCSimulation {
 
     // Funcion para calcular la diferencia de energia
     double compute_energy_difference(int particle_index, double new_x, double new_y) const;
-    double pair_potential_energy(double x1, double y1, double x2, double y2) const; // Energia de interaccion entre dos particulas
 
     public:
     // Constructor, se le pasa el sistema, la amplitud del ruido, y una semilla para el generador de números aleatorios (opcional, por defecto se genera una semilla aleatoria con std::random_device())

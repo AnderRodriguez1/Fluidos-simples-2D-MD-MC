@@ -18,5 +18,8 @@ def test_system():
     print(f"Minimo de x: {np.min(system.x)}, Maximo de x: {np.max(system.x)}")
     print(f"Minimo de y: {np.min(system.y)}, Maximo de y: {np.max(system.y)}")
 
+    energy = system.total_energy()
+    print(f"Energia total del sistema: {energy:.4f}")
+
 if __name__ == "__main__":
     test_system()

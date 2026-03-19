@@ -90,18 +90,10 @@ double MCSimulation::compute_energy_difference(int particle_index, double new_x,
     // Calcular la energía de interacción con las partículas vecinas antes del movimiento
     for (int i = 0; i < system.get_num_particles(); i++) {
         if (i != particle_index) {
-            old_energy += pair_potential_energy(x[particle_index], y[particle_index], x[i], y[i]);
-            new_energy += pair_potential_energy(new_x, new_y, x[i], y[i]);
+            old_energy += system.pair_potential_energy(x[particle_index], y[particle_index], x[i], y[i]);
+            new_energy += system.pair_potential_energy(new_x, new_y, x[i], y[i]);
         }
     }
 
     return new_energy - old_energy; // Diferencia de energía
-}
-
-double MCSimulation::pair_potential_energy(double x1, double y1, double x2, double y2) const{
-    // Implementación de la energía de interacción entre dos partículas
-    double distance_squared = (x1 - x2) * (x1 - x2) + (y1 - y2) * (y1 - y2);
-    // Potencial de Lennard-Jones simplificado, solo la parte repulsiva
-    double r_inv = 1.0 / distance_squared; // 1/r^2
-    return r_inv * r_inv * r_inv; 
 }
