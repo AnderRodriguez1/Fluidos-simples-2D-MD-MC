@@ -19,7 +19,12 @@ class MCSimulation {
     int total_moves; // Contador de movimientos totales
     std::mt19937 rng; // Generador de números aleatorios
     std::normal_distribution<double> gauss; // Distribución normal para el ruido
+    std::uniform_real_distribution<double> uniform_dist; // Distribución uniforme para la aceptación de movimientos
     std::uniform_int_distribution<int> particle_dist; // Distribución uniforme para elegir partícula
+
+    // Funcion para calcular la diferencia de energia
+    double compute_energy_difference(int particle_index, double new_x, double new_y) const;
+    double pair_potential_energy(double x1, double y1, double x2, double y2) const; // Energia de interaccion entre dos particulas
 
     public:
     // Constructor, se le pasa el sistema, la amplitud del ruido, y una semilla para el generador de números aleatorios (opcional, por defecto se genera una semilla aleatoria con std::random_device())
@@ -31,6 +36,6 @@ class MCSimulation {
 
     double get_eta() const { return eta; } // Getter para eta
     double get_acceptance_rate() const; // Devuelve la tasa de aceptación
-    double get_total_moves() const { return total_moves; } // Getter para el número total de movimientos
+    int get_total_moves() const { return total_moves; } // Getter para el número total de movimientos
 
 };

@@ -58,7 +58,7 @@ PYBIND11_MODULE(mdmc_core, m) {
            py::arg("new_density"));
 
     py::class_<MCSimulation>(m, "MCSimulation", "Clase encargada de la simulacion de Monte Carlo")
-      .def(py::init<System&, double, int>(), "Constructor de MCSimulation",
+      .def(py::init<System&, double, unsigned int>(), "Constructor de MCSimulation",
            py::arg("system"), py::arg("eta"), py::arg("seed") = std::random_device{}())
       .def("mc_step", &MCSimulation::mc_step, "Realiza un paso de Monte Carlo")
       .def("adjust_eta", &MCSimulation::adjust_eta, "Ajusta el valor de eta",
