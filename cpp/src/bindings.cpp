@@ -35,8 +35,8 @@ PYBIND11_MODULE(mdmc_core, m) {
 
     // Registro de la clase System
     py::class_<System>(m, "System", "Clase que representa el sistema de partículas")
-      .def(py::init<int, double, double>(), "Constructor de System",
-           py::arg("num_particles"), py::arg("density"), py::arg("temperature"))
+      .def(py::init<int, double, double, unsigned int, double>(), "Constructor de System",
+           py::arg("num_particles"), py::arg("density"), py::arg("temperature"), py::arg("seed") = std::random_device{}(), py::arg("r_int") = 1.0)
       .def_property_readonly("num_particles", &System::get_num_particles, "Número de partículas en el sistema")
       .def_property_readonly("side_length", &System::get_side_length, "Longitud del lado del sistema")
       .def_property_readonly("density", &System::get_density, "Densidad del sistema")
@@ -45,7 +45,9 @@ PYBIND11_MODULE(mdmc_core, m) {
       .def_property_readonly("y", &System::get_y, "Posiciones y de las partículas")
       .def_property_readonly("vx", &System::get_vx, "Velocidades x de las partículas")
       .def_property_readonly("vy", &System::get_vy, "Velocidades y de las partículas")
+      .def_property_readonly("r_int", &System::get_r_int, "Radio de interacción, que se puede usar para definir el umbral de solapamiento en la inicialización aleatoria de partículas")
       .def("initialize_particles", &System::initialize_particles, "Inicializa las posiciones de las partículas")
+      .def("initialize_particles_random", &System::initialize_particles_random, "Inicializa las posiciones de las partículas aleatoriamente, asegurando que no se solapen")
       .def("set_x", &System::set_x, "Establece la posición x de la partícula i",
            py::arg("i"), py::arg("new_x"))
       .def("set_y", &System::set_y, "Establece la posición y de la partícula i",

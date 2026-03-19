@@ -9,7 +9,8 @@ import math
 def test_system():
     try:
         # Crear sistema 2D e inicializar particulas en una malla dentro de la caja.
-        system = mdmc_core.System(num_particles=4, density=0.5, temperature=1.0)
+        system = mdmc_core.System(num_particles=100, density=0.3, temperature=1.0, r_int=1.0)
+        system.initialize_particles_random()
 
         # Verificar que el sistema se inicializa correctamente.
         print(f"system.num_particles: {system.num_particles}")
@@ -18,12 +19,14 @@ def test_system():
         print(f"system.vx: {system.vx}")
         print(f"system.vy: {system.vy}")
         print(f"system.side_length: {system.side_length}")
+        print(f"system.r_int: {system.r_int}")
+        print(f"system.energy: {system.total_energy()}")
 
-        # Si se volvió a cambiar la posicion de particulas desde C++, forzar reinicializacion.
-        system.initialize_particles()
+        
+
 
         # Radio visual aproximado segun densidad areal: rho = N*pi*r^2 / L^2.
-        particle_radius = math.sqrt(0.45 / (math.pi * system.density))
+        particle_radius = system.r_int / 2
 
         fig, ax = plt.subplots(figsize=(7, 7))
 

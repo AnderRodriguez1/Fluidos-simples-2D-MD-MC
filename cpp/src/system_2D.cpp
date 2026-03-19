@@ -4,8 +4,8 @@
 #include <cmath>
 #include <stdexcept>
 // Constructor de System, se le pasa el número de partículas, la densidad, y la temperatura. A partir de esto se calcula la longitud
-System::System(int num_particles, double density, double temperature)
-    : num_particles(num_particles), density(density), temperature(temperature){
+System::System(int num_particles, double density, double temperature, unsigned int seed, double r_int)
+    : num_particles(num_particles), density(density), temperature(temperature), rng(seed), uniform_dist(0.0, 1.0), r_int(r_int) {
 
         if (density <= 0.0 || num_particles <= 0 || temperature <= 0.0) {
             throw std::invalid_argument("Density, number of particles and temperature must be positive.");
@@ -41,6 +41,37 @@ void System::initialize_particles() {
         }
     }
 }
+
+void System::initialize_particles_random(){
+
+    initialize_particles(); // Primero inicializamos las partículas equispaciadas para asegurar que no haya solapamientos, luego se les añade una perturbacion
+    double new_x, new_y;
+    bool overlap;
+    double spacing = side_length / ceil(sqrt(num_particles)); // Espaciado entre partículas, basado en la configuración equispaciada inicial
+    for (int i = 0; i < num_particles; i++) {
+        overlap = true;
+        while (overlap) {
+            new_x = x[i] + (uniform_dist(rng) - 0.5) * spacing / 4.0; // Perturbación aleatoria en x, con un rango de [-r_int/2, r_int/2]
+            new_y = y[i] + (uniform_dist(rng) - 0.5) * spacing / 4.0; // Perturbación aleatoria en y, con un rango de [-r_int/2, r_int/2]
+            new_x = std::clamp(new_x, r_int / 2.0, side_length - r_int / 2.0); // Asegurar que la nueva posición x esté dentro de los límites del sistema
+            new_y = std::clamp(new_y, r_int / 2.0, side_length - r_int / 2.0); // Asegurar que la nueva posición y esté dentro de los límites del sistema
+            // Asegurar que las nuevas posiciones no se solapen con otras partículas
+            overlap = false;
+            for (int j = 0; j < i; j++) { // Solo verificar con partículas ya posicionadas
+                double dx = new_x - x[j];
+                double dy = new_y - y[j];
+                double distance_squared = dx * dx + dy * dy;
+                if (distance_squared < r_int * r_int) { // Si hay solapamiento, marcarlo
+                    overlap = true;
+                    break;
+                }
+            }
+        }
+        set_x(i, new_x); // Actualizar la posición x de la partícula i
+        set_y(i, new_y); // Actualizar la posición y de la partícula i
+    }
+}
+
 // Setter para la densidad, también actualiza la longitud del sistema al cambiar la densidad
 void System::set_density(double new_density) { 
     if (new_density <= 0.0) {
