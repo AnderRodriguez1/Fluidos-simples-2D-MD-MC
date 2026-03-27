@@ -27,14 +27,15 @@ class System{
     std::mt19937 rng; // Generador de números aleatorios
     std::uniform_real_distribution<double> uniform_dist; // Distribución uniforme para inicializar posiciones aleatorias
 
-    double r_int;
+    double r_int; // Radio de interaccion
+    double r_cut; // Radio de corte para calcular las fuerzas entre partículas
    
 
     public:
     // Constructor, se le pasa el número de partículas, la densidad, y la temperatura. A partir de esto se calcula la longitud 
     // del sistema, y se inicializan las posiciones y velocidades de las partículas.
     System(int num_particles, double density, double temperature, unsigned int seed = std::random_device{}(),
-           double r_int = 1.0); 
+           double r_int = 1.0, double r_cut = 2.5); 
 
     int get_num_particles() const { return num_particles; } // Getter para el número de partículas
     double get_side_length() const { return side_length; } // Getter para la longitud del sistema
@@ -45,6 +46,7 @@ class System{
     const std::vector<double>& get_vx() const { return vx; } // Getter para las velocidades x de las partículas
     const std::vector<double>& get_vy() const { return vy; } // Getter para las velocidades y de las partículas
     const double get_r_int() const { return r_int; } // Getter para el radio de interacción, que se puede usar para definir el umbral de solapamiento en la inicialización aleatoria de partículas
+    const double get_r_cut() const { return r_cut; } // Getter para el radio de corte 
 
     void set_density(double new_density); // Setter para la densidad, también actualiza la longitud del sistema al cambiar la densidad
     void set_x(int i, double new_x); // Setter para la posición x de la partícula i
@@ -61,7 +63,7 @@ class System{
     void initialize_velocities(); // Inicializa las velocidades de las partículas con una MB
 
     // Potencial entre dos particulas
-    double pair_potential_energy(double x1, double y1, double x2, double y2) const; 
+    double pair_potential_energy(double distance_squared) const; 
 
     // Energia cinetica de la particula i
     double compute_kinetic_energy(int i) const;

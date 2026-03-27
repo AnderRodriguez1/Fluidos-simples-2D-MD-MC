@@ -86,12 +86,22 @@ double MCSimulation::compute_energy_difference(int particle_index, double new_x,
     const auto& y = system.get_y();
     double old_energy = 0.0;
     double new_energy = 0.0;
+    double distance_squared;
+    double new_distance_squared;
+    double old_contribution, new_contribution;
+    double r_cut2 = system.get_r_cut() * system.get_r_cut();
 
     // Calcular la energía de interacción con las partículas vecinas antes del movimiento
     for (int i = 0; i < system.get_num_particles(); i++) {
         if (i != particle_index) {
-            old_energy += system.pair_potential_energy(x[particle_index], y[particle_index], x[i], y[i]);
-            new_energy += system.pair_potential_energy(new_x, new_y, x[i], y[i]);
+            distance_squared = (x[particle_index] - x[i]) * (x[particle_index] - x[i]) + (y[particle_index] - y[i]) * (y[particle_index] - y[i]);
+            new_distance_squared = (new_x - x[i]) * (new_x - x[i]) + (new_y - y[i]) * (new_y - y[i]);
+
+            old_contribution = (distance_squared < r_cut2) ? system.pair_potential_energy(distance_squared) : 0.0; // Contribución a la energía antes del movimiento
+            new_contribution = (new_distance_squared < r_cut2) ? system.pair_potential_energy(new_distance_squared) : 0.0; // Contribución a la energía después del movimiento
+
+            old_energy += old_contribution;
+            new_energy += new_contribution;
         }
     }
 

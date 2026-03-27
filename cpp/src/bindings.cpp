@@ -20,6 +20,7 @@
 
 
 #include <pybind11/pybind11.h>
+#include <pybind11/numpy.h>
 #include <pybind11/stl.h>       // Convierte automaticamente vector<> <-> list de Python
 #include "system_2D.h"
 #include "mc_simulation.h"
@@ -36,8 +37,8 @@ PYBIND11_MODULE(mdmc_core, m) {
 
     // Registro de la clase System
     py::class_<System>(m, "System", "Clase que representa el sistema de partículas")
-      .def(py::init<int, double, double, unsigned int, double>(), "Constructor de System",
-           py::arg("num_particles"), py::arg("density"), py::arg("temperature"), py::arg("seed") = std::random_device{}(), py::arg("r_int") = 1.0)
+      .def(py::init<int, double, double, unsigned int, double, double>(), "Constructor de System",
+           py::arg("num_particles"), py::arg("density"), py::arg("temperature"), py::arg("seed") = std::random_device{}(), py::arg("r_int") = 1.0, py::arg("r_cut") = 2.5)
       .def_property_readonly("num_particles", &System::get_num_particles, "Número de partículas en el sistema")
       .def_property_readonly("side_length", &System::get_side_length, "Longitud del lado del sistema")
       .def_property_readonly("density", &System::get_density, "Densidad del sistema")
@@ -46,7 +47,44 @@ PYBIND11_MODULE(mdmc_core, m) {
       .def_property_readonly("y", &System::get_y, "Posiciones y de las partículas")
       .def_property_readonly("vx", &System::get_vx, "Velocidades x de las partículas")
       .def_property_readonly("vy", &System::get_vy, "Velocidades y de las partículas")
+     .def_property_readonly("x_np", [](System& s) {
+          auto& x = s.get_x_ref();
+          return py::array_t<double>(
+              { static_cast<py::ssize_t>(x.size()) },
+              { static_cast<py::ssize_t>(sizeof(double)) },
+              x.data(),
+              py::cast(&s)
+          );
+     }, "Vista NumPy sin copia de x")
+     .def_property_readonly("y_np", [](System& s) {
+          auto& y = s.get_y_ref();
+          return py::array_t<double>(
+              { static_cast<py::ssize_t>(y.size()) },
+              { static_cast<py::ssize_t>(sizeof(double)) },
+              y.data(),
+              py::cast(&s)
+          );
+     }, "Vista NumPy sin copia de y")
+     .def_property_readonly("vx_np", [](System& s) {
+          auto& vx = s.get_vx_ref();
+          return py::array_t<double>(
+              { static_cast<py::ssize_t>(vx.size()) },
+              { static_cast<py::ssize_t>(sizeof(double)) },
+              vx.data(),
+              py::cast(&s)
+          );
+     }, "Vista NumPy sin copia de vx")
+     .def_property_readonly("vy_np", [](System& s) {
+          auto& vy = s.get_vy_ref();
+          return py::array_t<double>(
+              { static_cast<py::ssize_t>(vy.size()) },
+              { static_cast<py::ssize_t>(sizeof(double)) },
+              vy.data(),
+              py::cast(&s)
+          );
+     }, "Vista NumPy sin copia de vy")
       .def_property_readonly("r_int", &System::get_r_int, "Radio de interacción, que se puede usar para definir el umbral de solapamiento en la inicialización aleatoria de partículas")
+      .def_property_readonly("r_cut", &System::get_r_cut, "Radio de corte para calcular las fuerzas entre partículas")
       .def("initialize_particles", &System::initialize_particles, "Inicializa las posiciones de las partículas")
       .def("initialize_particles_random", &System::initialize_particles_random, "Inicializa las posiciones de las partículas aleatoriamente, asegurando que no se solapen")
       .def("initialize_velocities", &System::initialize_velocities, "Inicializa las velocidades de las partículas con una distribución de Maxwell-Boltzmann")
@@ -61,7 +99,7 @@ PYBIND11_MODULE(mdmc_core, m) {
       .def("set_density", &System::set_density, "Establece la densidad del sistema",
            py::arg("new_density"))
       .def("pair_potential_energy", &System::pair_potential_energy, "Calcula la energía de interacción entre dos partículas",
-           py::arg("x1"), py::arg("y1"), py::arg("x2"), py::arg("y2"))
+           py::arg("distance_squared"))
       .def("compute_kinetic_energy", &System::compute_kinetic_energy, "Calcula la energía cinética de la partícula i",
            py::arg("i"))
       .def("total_potential_energy", &System::total_potential_energy, "Calcula la energía total del sistema")
@@ -69,7 +107,7 @@ PYBIND11_MODULE(mdmc_core, m) {
 
     py::class_<MCSimulation>(m, "MCSimulation", "Clase encargada de la simulacion de Monte Carlo")
       .def(py::init<System&, double, unsigned int>(), "Constructor de MCSimulation",
-           py::arg("system"), py::arg("eta"), py::arg("seed") = std::random_device{}())
+                          py::arg("system"), py::arg("eta"), py::arg("seed") = std::random_device{}())
       .def("mc_step", &MCSimulation::mc_step, "Realiza un paso de Monte Carlo")
       .def("adjust_eta", &MCSimulation::adjust_eta, "Ajusta el valor de eta",
            py::arg("target_acceptance_rate") = 0.5)
@@ -80,13 +118,14 @@ PYBIND11_MODULE(mdmc_core, m) {
       .def_property_readonly("total_moves", &MCSimulation::get_total_moves, "Movimientos totales realizados");
 
     py::class_<MDSimulation>(m, "MDSimulation", "Clase encargada de la simulacion de Dinamica Molecular")
-      .def(py::init<System&, double, double>(), "Constructor de MDSimulation",
-           py::arg("system"), py::arg("dt"), py::arg("tau"))
+      .def(py::init<System&, double, double, double>(), "Constructor de MDSimulation",
+                          py::arg("system"), py::arg("dt"), py::arg("tau"), py::arg("r_skin") = 0.3)
       .def("md_step", &MDSimulation::md_step, "Realiza un paso de dinámica molecular")
       .def("run", &MDSimulation::run, "Corre la simulación por un número dado de pasos",
            py::arg("steps"), py::arg("obs") = nullptr)
       .def_property_readonly("dt", &MDSimulation::get_dt, "Valor del paso de tiempo dt")
-      .def_property_readonly("tau", &MDSimulation::get_tau, "Valor del tiempo de relajación tau del termostato de Berendsen");
+      .def_property_readonly("tau", &MDSimulation::get_tau, "Valor del tiempo de relajación tau del termostato de Berendsen")
+      .def_property_readonly("r_skin", &MDSimulation::get_r_skin, "Valor del radio de la piel r_skin para la lista de vecinos");
      
     py::class_<Observables>(m, "Observables", "Clase encargada de los observables a medir")
       .def(py::init<System&, double, double>(), "Constructor de Observables",
