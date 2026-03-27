@@ -1,6 +1,7 @@
 #include "md_simulation.h"
 
 constexpr double M_PI = 3.14159265358979323846; // Pi
+static constexpr std::pair<int, int> neighbor_cells[4] = {{1, 0}, {0, 1}, {1, 1}, {-1, 1}}; // Celdas vecinas a considerar
 
 MDSimulation::MDSimulation(System& system, double dt, double tau, double r_skin) : system(system), dt(dt), tau(tau), 
                            r_cut(system.get_r_cut()), r_skin(r_skin) {
@@ -10,6 +11,9 @@ MDSimulation::MDSimulation(System& system, double dt, double tau, double r_skin)
     ay.assign(num_particles, 0.0); // Inicializar aceleraciones en y a cero
     old_ax.assign(num_particles, 0.0); // Inicializar aceleraciones antiguas en x a cero
     old_ay.assign(num_particles, 0.0); // Inicializar aceleraciones antiguas en y a cero
+    cell_size = r_cut + r_skin; // Definir el tamaño de las celdas para la lista de vecinos
+    ncells_side = std::max(1, static_cast<int>(system.get_side_length() / cell_size)); // Numero de celdas por lado, minimo 1
+    cells.resize(ncells_side * ncells_side); // Redimensionar la lista de celdas para contener todas las celdas del sistema
 
     build_neighbor_list(); // Construir la lista de vecinos inicial para la configuración inicial del sistema
     compute_accelerations(); // Calcular las aceleraciones iniciales para la configuración inicial del sistema
@@ -130,18 +134,56 @@ void MDSimulation::build_neighbor_list(){
     const auto& x = system.get_x();
     const auto& y = system.get_y();
     double dx, dy, distance_squared;
-    
-    for (int i = 0; i < num_particles; i++){
-        for (int j = 0; j < i; j++){
-            dx = x[i] - x[j];
-            dy = y[i] - y[j];
-            distance_squared = dx * dx + dy * dy;
+    double r_list_cut_squared = (r_cut + r_skin) * (r_cut + r_skin); // Precalcular el radio de corte más la piel al cuadrado para optimizar el rendimiento
 
-            if (distance_squared <= (r_cut + r_skin) * (r_cut + r_skin)){
-                neighbor_list.emplace_back(i, j); // Agregar la pareja de partículas a la lista de vecinos
+    int cell_x, cell_y;
+    int nx, ny;
+    int neighbor_cell_index;
+
+    rebuild_cells(); // Reconstruir las celdas para organizar las partículas y facilitar la búsqueda de vecinos
+
+    for (int cell_idx = 0; cell_idx < (int)cells.size(); cell_idx++){
+        const auto& cell_particles = cells[cell_idx]; // Obtener las partículas que pertenecen a la celda actual
+        int cell_particles_size = cell_particles.size();
+        // Pares dentro de la misma celda
+        for (int a = 0; a < cell_particles_size; a++){
+            for (int b = a + 1; b < cell_particles_size; b++){
+                int i = cell_particles[a];
+                int j = cell_particles[b];
+
+                dx = x[i] - x[j];
+                dy = y[i] - y[j];
+                distance_squared = dx * dx + dy * dy;
+                if (distance_squared <= r_list_cut_squared){
+                    neighbor_list.emplace_back(i, j); // Añadir la pareja de partículas a la lista de vecinos
+                }
+            }
+        }
+
+        // Pares con celdas vecinas
+        cell_x = cell_idx % ncells_side;
+        cell_y = cell_idx / ncells_side;
+
+        for (const auto& [ox, oy] : neighbor_cells){
+            nx = cell_x + ox;
+            ny = cell_y + oy;
+
+            if (nx < 0 || nx >= ncells_side || ny < 0 || ny >= ncells_side) continue; // Ignorar celdas fuera de los límites del sistema
+            neighbor_cell_index = ny * ncells_side + nx;
+
+            for (int i : cell_particles){
+                for (int j : cells[neighbor_cell_index]){
+                    dx = x[i] - x[j];
+                    dy = y[i] - y[j];
+                    distance_squared = dx * dx + dy * dy;
+                    if (distance_squared <= r_list_cut_squared){
+                        neighbor_list.emplace_back(i, j); // Añadir la pareja de partículas a la lista de vecinos
+                    }
+                }
             }
         }
     }
+    
     x_ref = x; // Actualizar las posiciones de referencia para la lista de vecinos
     y_ref = y;
 }
@@ -166,4 +208,28 @@ bool MDSimulation::needs_rebuild(){
         }
     }
     return false; // No es necesario reconstruir la lista de vecinos
+}
+
+void MDSimulation::rebuild_cells(){
+    // Reconstruye las celdas para las listas de vecinos
+
+    int num_particles = system.get_num_particles();
+    
+    const auto& x = system.get_x();
+    const auto& y = system.get_y();
+    int cell_index_x, cell_index_y, cell_index;
+
+    for (int i = 0; i < cells.size(); i++){
+        cells[i].clear(); // Limpiar las celdas antes de reconstruirlas
+    }
+
+    for (int i = 0; i < num_particles; i++){
+        cell_index_x = static_cast<int>(x[i] / cell_size);
+        cell_index_y = static_cast<int>(y[i] / cell_size);
+        cell_index_x = std::min(cell_index_x, ncells_side - 1);
+        cell_index_y = std::min(cell_index_y, ncells_side - 1);
+
+        cell_index = cell_index_y * ncells_side + cell_index_x; // Calcular el índice de la celda correspondiente a la partícula i
+        cells[cell_index].push_back(i); // Agregar la partícula i a la celda correspondiente
+    }
 }

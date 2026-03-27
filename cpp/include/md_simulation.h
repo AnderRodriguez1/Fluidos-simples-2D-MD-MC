@@ -26,8 +26,14 @@ class MDSimulation{
 
     bool needs_rebuild(); // Función para determinar si es necesario reconstruir la lista de vecinos, se llama antes de cada paso de MD para decidir si se debe actualizar la lista de vecinos
 
-    std::vector<double> old_ax; // Aceleraciones antiguas para no tener que
+    std::vector<double> old_ax; // Aceleraciones antiguas para no tener que calcularlas de nuevo
     std::vector<double> old_ay;
+
+    int ncells_side; // Numero de celdas por lado, para las celdas de las listas de vecinos
+    double cell_size; // Tamaño de las celdas
+    std::vector<std::vector<int>> cells; // Lista de celdas, cada celda contiene un vector con los indices de las partículas que están en esa celda
+
+    void rebuild_cells(); // Funcion para reconstruir las celdas de la lista de vecinos
 
     public:
     MDSimulation(System& system, double dt, double tau, double r_skin = 0.3); // Constructor, se le pasa el sistema y el paso de tiempo
