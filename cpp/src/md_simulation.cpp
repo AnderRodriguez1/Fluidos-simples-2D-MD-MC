@@ -1,6 +1,7 @@
 #include "md_simulation.h"
 
 static constexpr std::pair<int, int> neighbor_cells[4] = {{1, 0}, {0, 1}, {1, 1}, {-1, 1}}; // Celdas vecinas a considerar
+const float M_PI = 3.14159265358979323846; // Definición de pi para cálculos relacionados con la densidad y el número de vecinos
 
 MDSimulation::MDSimulation(System& system, double dt, double tau, double r_skin) : system(system), dt(dt), tau(tau), 
                            r_cut(system.get_r_cut()), r_skin(r_skin) {
