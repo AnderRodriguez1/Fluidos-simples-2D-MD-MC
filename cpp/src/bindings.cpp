@@ -130,11 +130,21 @@ PYBIND11_MODULE(mdmc_core, m) {
     py::class_<Observables>(m, "Observables", "Clase encargada de los observables a medir")
       .def(py::init<System&, double, double>(), "Constructor de Observables",
            py::arg("system"), py::arg("delta_x"), py::arg("delta_r") = 0.1)
-      .def("accumulate", &Observables::accumulate, "Acumula valores en el vector b")
+      .def("accumulate", py::overload_cast<const std::vector<double>&>(&Observables::accumulate), "Acumula valores en el vector b")
+      .def("accumulate_2d", py::overload_cast<const std::vector<double>&, const std::vector<double>&>(&Observables::accumulate), "Acumula valores usando posiciones x e y")
       .def("get_density", &Observables::get_density, "Calcula la densidad por celda M_i -> n(x)")
       .def("get_g_r", &Observables::get_g_r, "Calcula la funcion de correlacion de pares g(r)")
+               .def("get_x_values", &Observables::get_x_values, "Centros de celda para la densidad n(x)")
+               .def("get_r_values", &Observables::get_r_values, "Centros de bin para g(r)")
+               .def("get_mean_potential_energy", &Observables::get_mean_potential_energy, "Energia potencial media")
+               .def("get_mean_kinetic_energy", &Observables::get_mean_kinetic_energy, "Energia cinetica media")
+               .def("get_mean_total_energy", &Observables::get_mean_total_energy, "Energia total media")
+               .def("get_energy_dispersion", &Observables::get_energy_dispersion, "Dispersion de la energia total")
       .def_property_readonly("delta_x", &Observables::get_delta_x, "Valor de delta_x")
+               .def_property_readonly("delta_r", &Observables::get_delta_r, "Valor de delta_r")
       .def_property_readonly("M", &Observables::get_M, "Valor de M")
+               .def_property_readonly("M_g", &Observables::get_M_g, "Valor de M_g")
+               .def_property_readonly("num_energy_samples", &Observables::get_num_energy_samples, "Numero de muestras de energia acumuladas")
       .def_property_readonly("b_vector", &Observables::get_b_vector, "Valor del vector b");
 
      

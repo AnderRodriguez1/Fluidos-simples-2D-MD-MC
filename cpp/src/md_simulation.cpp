@@ -1,6 +1,5 @@
 #include "md_simulation.h"
 
-constexpr double M_PI = 3.14159265358979323846; // Pi
 static constexpr std::pair<int, int> neighbor_cells[4] = {{1, 0}, {0, 1}, {1, 1}, {-1, 1}}; // Celdas vecinas a considerar
 
 MDSimulation::MDSimulation(System& system, double dt, double tau, double r_skin) : system(system), dt(dt), tau(tau), 
