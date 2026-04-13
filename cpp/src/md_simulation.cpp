@@ -116,7 +116,7 @@ void MDSimulation::run(int steps, Observables* obs){
     for (int step = 0; step < steps; step++){
         md_step(); // Realizar un paso de dinámica molecular
         if (obs != nullptr){
-            obs->accumulate(system.get_x()); // Acumular las observables después de cada paso
+            obs->accumulate(system.get_x(), system.get_y()); // Acumular las observables después de cada paso
         }
     }
 }

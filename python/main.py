@@ -1,60 +1,60 @@
-# run_experiments.py
-import sys
+import md_simulation
+import mc_simulation
 from pathlib import Path
 
-sys.path.insert(0, "python")
-import simulation
-import analysis_plots
+# Parámetros
+NUM_PARTICLES = 10**3
+DENSITY = 0.8
+TEMPERATURE = 1.0
+EQUIL_STEPS = 10**5
+MEASURE_STEPS = 10**6
+DELTA_X = 0.1
+DELTA_R = 0.1
+ETA = 0.5
+SAMPLE_STRIDE = 100
 
-def call_simulation(args):
-    sys.argv = ["simulation.py"] + args
-    simulation.main()
+# Para dinamica molecular
+R_INT = 1.0
+R_CUT = 2.5
+R_SKIN = 0.5
+DT = 0.001
+TAU = 0.1
 
-def call_analysis(args):
-    sys.argv = ["analysis_plots.py"] + args
-    analysis_plots.main()
+MAIN_PATH = Path(__file__)
+OUTPUT_DIR = MAIN_PATH.parent.parent / "results"
 
 def main():
-    results = Path("results")
-    results.mkdir(exist_ok=True)
-    out = results / "RESUMEN_DEFINITIVO.txt"
-    out.write_text("=== RESUMEN TENDENCIAS TERMODINAMICAS ===\n\n", encoding="utf-8")
+    # Simulación monte carlo
+    mc_output_file = OUTPUT_DIR / f"mc_simulation_N{NUM_PARTICLES}_rho{DENSITY}_T{TEMPERATURE}.npz"
 
-    n_list = "16,25,36,49,64,81,100,144,196,256"
+    mc_simulation.run_mc_simulation(num_particles=NUM_PARTICLES,
+                                  density=DENSITY,
+                                  temperature=TEMPERATURE,
+                                  equil_steps=EQUIL_STEPS,
+                                  measure_steps=MEASURE_STEPS,
+                                  delta_x=DELTA_X,
+                                  delta_r=DELTA_R,
+                                  eta=ETA,
+                                  output_file=mc_output_file,
+                                  sample_stride=SAMPLE_STRIDE)
+    
+    # Simulación dinámica molecular
+    md_output_file = OUTPUT_DIR / f"md_simulation_N{NUM_PARTICLES}_rho{DENSITY}_T{TEMPERATURE}.npz"
 
-    for rho in [0.3, 0.5, 0.7]:
-        tag = f"DEFINITIVA_rho{rho}"
-        outdir = results / f"rho_{rho}"
-        npz_dir = outdir / "npz"
-        plots_dir = outdir / "plots"
-        (plots_dir / "g_r").mkdir(parents=True, exist_ok=True)
-        npz_dir.mkdir(parents=True, exist_ok=True)
-
-        with out.open("a", encoding="utf-8") as f:
-            f.write(f"========== DENSIDAD: {rho} ==========\n")
-
-        call_simulation([
-            "--methods", "mc,md",
-            "--N-list", n_list,
-            "--density", str(rho),
-            "--equil-steps-mc", "3000", "--measure-steps-mc", "15000",
-            "--equil-steps-md", "1000", "--measure-steps-md", "10000",
-            "--sample-stride", "10",
-            "--eta", "0.1", "--dt", "0.001", "--tau", "0.1", "--r-skin", "0.5",
-            "--tag", tag,
-            "--output-dir", str(npz_dir),
-        ])
-
-        call_analysis([
-            "--summary", str(npz_dir / f"{tag}_summary.npz"),
-            "--plots-dir", str(plots_dir),
-            "--tag", tag,
-        ])
-
-        with out.open("a", encoding="utf-8") as f:
-            f.write("\n")
-
-    print("Listo. Revisa results.")
-
+    md_simulation.run_md_simulation(num_particles=NUM_PARTICLES,
+                                  density=DENSITY,
+                                  temperature=TEMPERATURE,
+                                  equil_steps=EQUIL_STEPS,
+                                  measure_steps=MEASURE_STEPS,
+                                  delta_x=DELTA_X,
+                                  delta_r=DELTA_R,
+                                  r_int=R_INT,
+                                  r_cut=R_CUT,
+                                  r_skin=R_SKIN,
+                                  dt=DT,
+                                  tau=TAU,
+                                  output_file=md_output_file,
+                                  sample_stride=SAMPLE_STRIDE)
+    
 if __name__ == "__main__":
     main()

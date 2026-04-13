@@ -66,7 +66,7 @@ void MCSimulation::run(int steps, Observables* obs) {
     for (int i = 0; i < steps; i++){
         mc_step();
         if (obs) {
-            obs->accumulate(system.get_x()); // Registrar las observables después de cada paso
+            obs->accumulate(system.get_x(), system.get_y()); // Registrar las observables después de cada paso
         }
     }
 }

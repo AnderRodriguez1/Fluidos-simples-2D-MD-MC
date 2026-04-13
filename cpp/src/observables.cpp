@@ -15,25 +15,26 @@ Observables::Observables(System& system, double target_delta_x, double target_de
     total_energy_sum(0.0),
     total_energy_sq_sum(0.0),
     num_energy_samples(0) {
-        M = std::round(L / target_delta_x); // Calcular el número de celdas a partir de L y delta_x
-        delta_x = L / M; // Recalcular delta_x para que encaje exactamente en L
-        b_vector.assign(M, 0.0); // Inicializar el vector b con M ceros
+        M_x = std::round(L / target_delta_x); // Calcular el número de celdas a partir de L y delta_x
+        delta_x = L / M_x; // Recalcular delta_x para que encaje exactamente en L
+        M_y = M_x; // Para un sistema cuadrado, el número de celdas en y es igual al de x
+        b_vector.assign(M_x * M_y, 0.0); // Inicializar el vector b con M ceros
         M_g = std::max(1, static_cast<int>(0.5 * L / delta_r)); // Calcular los bins de g(r) hasta L/2
         g_vector.assign(M_g, 0.0); // Inicializar el vector g con M_g ceros
     }
 // Acumula el vector b y el vector g(r) a partir de las posiciones x_vector de las partículas en un paso Monte Carlo. 
 // Se llama después de cada paso Monte Carlo para ir acumulando las observables.
-void Observables::accumulate(const std::vector<double>& x_vector) {
-    accumulate(x_vector, system.get_y());
-}
 
 void Observables::accumulate(const std::vector<double>& x_vector, const std::vector<double>& y_vector) {
     // Acumular b
     const int N = system.get_num_particles();
     for (int i = 0; i < N; i++) {
         double x = x_vector[i];
-        int cell_index = static_cast<int>(x / delta_x);
-        if (cell_index >= 0 && cell_index < M) {
+        double y = y_vector[i];
+        int cell_index_x = static_cast<int>(x / delta_x);
+        int cell_index_y = static_cast<int>(y / delta_x);
+        if (cell_index_x >= 0 && cell_index_x < M_x && cell_index_y >= 0 && cell_index_y < M_y) {
+            int cell_index = cell_index_y * M_x + cell_index_x; // Convertir coordenadas 2D a índice 1D
             b_vector[cell_index] += 1.0; // Incrementar el contador de la celda correspondiente
         }
     }
@@ -65,9 +66,13 @@ void Observables::accumulate(const std::vector<double>& x_vector, const std::vec
 }
 // Devuelve la densidad a partir del vector b acumulado, normalizando por el número de pasos Monte Carlo y el ancho de la celda
 std::vector<double> Observables::get_density() {
-    std::vector<double> density(M, 0.0);
-    for (int i = 0; i < M; i++){
-        density[i] = b_vector[i] / (num_mc_steps * delta_x); // Normalizar por el total de partículas y el ancho de la celda
+    std::vector<double> density(M_x * M_y, 0.0);
+    for (int i = 0; i < M_x * M_y; i++){
+        if (num_mc_steps == 0) {
+            density[i] = 0.0;
+        } else {
+            density[i] = b_vector[i] / (num_mc_steps * delta_x * delta_x); // Normalizar por el total de partículas y el ancho de la celda
+        }
     }
     return density;
 }
@@ -95,11 +100,19 @@ std::vector<double> Observables::get_g_r() {
 }
 
 std::vector<double> Observables::get_x_values() {
-    std::vector<double> x_values(M, 0.0);
-    for (int i = 0; i < M; i++) {
+    std::vector<double> x_values(M_x, 0.0);
+    for (int i = 0; i < M_x; i++) {
         x_values[i] = (static_cast<double>(i) + 0.5) * delta_x;
     }
     return x_values;
+}
+
+std::vector<double> Observables::get_y_values() {
+    std::vector<double> y_values(M_y, 0.0);
+    for (int i = 0; i < M_y; i++) {
+        y_values[i] = (static_cast<double>(i) + 0.5) * delta_x;
+    }
+    return y_values;
 }
 
 std::vector<double> Observables::get_r_values() {

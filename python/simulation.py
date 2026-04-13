@@ -37,7 +37,7 @@ def _run_mc_case(
     for _ in range(num_blocks):
         for _ in range(sample_stride):
             simulation.mc_step()
-        obs.accumulate(system.x)
+        obs.accumulate(system.x, system.y)
 
     return {
         "method": "mc",
@@ -89,7 +89,7 @@ def _run_md_case(
     num_blocks = max(1, measure_steps // sample_stride)
     for _ in range(num_blocks):
         simulation.run(sample_stride)
-        obs.accumulate(system.x)
+        obs.accumulate(system.x, system.y)
 
     return {
         "method": "md",
