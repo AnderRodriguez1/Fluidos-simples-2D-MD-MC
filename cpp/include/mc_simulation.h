@@ -25,6 +25,8 @@ class MCSimulation {
     // Funcion para calcular la diferencia de energia
     double compute_energy_difference(int particle_index, double new_x, double new_y) const;
 
+    bool use_pbc; // Indica si usar condiciones de frontera periódicas, se obtiene del sistema
+
     public:
     // Constructor, se le pasa el sistema, la amplitud del ruido, y una semilla para el generador de números aleatorios (opcional, por defecto se genera una semilla aleatoria con std::random_device())
     MCSimulation(System& system, double eta, unsigned int seed=std::random_device{}()); 

@@ -3,7 +3,7 @@ import tqdm
 import matplotlib.pyplot as plt
 
 def test_system():
-    system = mdmc.System(num_particles=1000, density=0.1, temperature=1.0, r_int=1.0, r_cut=3.0)
+    system = mdmc.System(num_particles=1000, density=0.1, temperature=1.0, r_int=1.0, r_cut=3.0, use_pbc=True)
 
     system.initialize_particles_random()
     system.initialize_velocities()

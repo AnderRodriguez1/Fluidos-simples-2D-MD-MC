@@ -35,6 +35,8 @@ class MDSimulation{
 
     void rebuild_cells(); // Funcion para reconstruir las celdas de la lista de vecinos
 
+    bool use_pbc; // Indica si se usan condiciones de frontera periódicas, se obtiene del sistema
+
     public:
     MDSimulation(System& system, double dt, double tau, double r_skin = 0.3); // Constructor, se le pasa el sistema y el paso de tiempo
 

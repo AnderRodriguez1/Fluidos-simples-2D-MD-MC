@@ -4,11 +4,11 @@ import tqdm
 from pathlib import Path
 
 def run_mc_simulation(num_particles, density, temperature, equil_steps, measure_steps, eta, output_file,
-                      delta_x, delta_r,seed=None, sample_stride=100):
+                      delta_x, delta_r,seed=None, sample_stride=100, use_pbc=False):
     """
     Ejecuta la simulación de Monte Carlo para un sistema de partículas en 2D y genera un .npz con los resultados.
     """
-    system = mdmc.System(num_particles=num_particles, density=density, temperature=temperature)
+    system = mdmc.System(num_particles=num_particles, density=density, temperature=temperature, use_pbc=use_pbc)
 
     if seed is not None:
         mcsimulation = mdmc.MCSimulation(system, eta=eta, seed=seed)
@@ -59,6 +59,9 @@ def run_mc_simulation(num_particles, density, temperature, equil_steps, measure_
 
     # Guardar resultados en un archivo .npz
 
+    u_int_mean = observables.get_mean_potential_energy() / num_particles
+    u_int_dispersion = observables.get_potential_energy_dispersion() / num_particles
+
     output_path = Path(output_file)
     output_path.parent.mkdir(parents=True, exist_ok=True)
     np.savez(output_path,
@@ -76,5 +79,7 @@ def run_mc_simulation(num_particles, density, temperature, equil_steps, measure_
              y_values=observables.get_y_values(),
              r_values=observables.get_r_values(),
              g_r=observables.get_g_r(),
-             density_profile=observables.get_density())
+             density_profile=observables.get_density(),
+             u_int_mean=u_int_mean,
+             u_int_dispersion=u_int_dispersion)
     

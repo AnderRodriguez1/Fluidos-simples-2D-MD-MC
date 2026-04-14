@@ -14,6 +14,7 @@ Observables::Observables(System& system, double target_delta_x, double target_de
     kinetic_energy_sum(0.0),
     total_energy_sum(0.0),
     total_energy_sq_sum(0.0),
+    potential_energy_sq_sum(0.0),
     num_energy_samples(0) {
         M_x = std::round(L / target_delta_x); // Calcular el número de celdas a partir de L y delta_x
         delta_x = L / M_x; // Recalcular delta_x para que encaje exactamente en L
@@ -21,6 +22,8 @@ Observables::Observables(System& system, double target_delta_x, double target_de
         b_vector.assign(M_x * M_y, 0.0); // Inicializar el vector b con M ceros
         M_g = std::max(1, static_cast<int>(0.5 * L / delta_r)); // Calcular los bins de g(r) hasta L/2
         g_vector.assign(M_g, 0.0); // Inicializar el vector g con M_g ceros
+
+        use_pbc = system.get_use_pbc(); // Obtener la información de si se usan condiciones de frontera periódicas desde el sistema
     }
 // Acumula el vector b y el vector g(r) a partir de las posiciones x_vector de las partículas en un paso Monte Carlo. 
 // Se llama después de cada paso Monte Carlo para ir acumulando las observables.
@@ -40,10 +43,17 @@ void Observables::accumulate(const std::vector<double>& x_vector, const std::vec
     }
 
     // Acumular histograma de distancias para todos los pares unicos de particulas.
+    double dx, dy;
     for (int i = 1; i <= N; ++i) {
         for (int j = i + 1; j <= N; ++j) {
-            const double dx = x_vector[i - 1] - x_vector[j - 1];
-            const double dy = y_vector[i - 1] - y_vector[j - 1];
+            dx = x_vector[i - 1] - x_vector[j - 1];
+            dy = y_vector[i - 1] - y_vector[j - 1];
+
+            if (use_pbc){
+                dx -= L * std::round(dx / L); // Corregir la distancia en x para condiciones de frontera periódicas
+                dy -= L * std::round(dy / L); // Corregir la distancia en y para condiciones de frontera periódicas
+            }
+
             const double r = std::sqrt(dx * dx + dy * dy);
             const int bin = static_cast<int>(r / delta_r);
             if (bin >= 0 && bin < M_g) {
@@ -57,6 +67,7 @@ void Observables::accumulate(const std::vector<double>& x_vector, const std::vec
     const double total_energy = potential_energy + kinetic_energy;
 
     potential_energy_sum += potential_energy;
+    potential_energy_sq_sum += potential_energy * potential_energy;
     kinetic_energy_sum += kinetic_energy;
     total_energy_sum += total_energy;
     total_energy_sq_sum += total_energy * total_energy;
@@ -85,11 +96,16 @@ std::vector<double> Observables::get_g_r() {
 
     const double N = static_cast<double>(system.get_num_particles());
     const double pi = std::acos(-1.0);
+    double geometric_factor;
     for (int k = 0; k < M_g; ++k) {
         const double r_k = (static_cast<double>(k) + 0.5) * delta_r;
         const double shell_area = 2.0 * pi * r_k * delta_r;
-        // Factor de correccion geometrica para cajas finitas SIN condiciones de contorno periodicas (paredes duras)
-        const double geometric_factor = 1.0 - (4.0 * r_k) / (pi * L) + (r_k * r_k) / (pi * L * L);
+        // Factor de correccion geometrica para cajas finitas 
+        if (use_pbc){
+            geometric_factor = 1.0; // Para condiciones de frontera periódicas, no se necesita corrección geométrica
+        }else{
+            geometric_factor = 1.0 - (4.0 * r_k) / (pi * L) + (r_k * r_k) / (pi * L * L);
+        }
         const double ideal_pairs = 0.5 * (N * (N - 1.0) / (L * L)) * shell_area * geometric_factor;
         if (ideal_pairs > 0.0) {
             g_normalized[k] = (g_vector[k] / static_cast<double>(num_mc_steps)) / ideal_pairs;
@@ -126,6 +142,13 @@ std::vector<double> Observables::get_r_values() {
 double Observables::get_mean_potential_energy() {
     if (num_energy_samples == 0) return 0.0;
     return potential_energy_sum / static_cast<double>(num_energy_samples);
+}
+
+double Observables::get_potential_energy_dispersion(){
+    if (num_energy_samples == 0) return 0.0;
+    const double mean_potential_energy = get_mean_potential_energy();
+    const double mean_potential_energy_sq = potential_energy_sq_sum / static_cast<double>(num_energy_samples);
+    return std::sqrt(std::max(0.0, mean_potential_energy_sq - mean_potential_energy * mean_potential_energy));
 }
 
 double Observables::get_mean_kinetic_energy() {

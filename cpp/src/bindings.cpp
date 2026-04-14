@@ -37,12 +37,13 @@ PYBIND11_MODULE(mdmc_core, m) {
 
     // Registro de la clase System
     py::class_<System>(m, "System", "Clase que representa el sistema de partículas")
-      .def(py::init<int, double, double, unsigned int, double, double>(), "Constructor de System",
-           py::arg("num_particles"), py::arg("density"), py::arg("temperature"), py::arg("seed") = std::random_device{}(), py::arg("r_int") = 1.0, py::arg("r_cut") = 2.5)
+      .def(py::init<int, double, double, unsigned int, double, double, bool>(), "Constructor de System",
+           py::arg("num_particles"), py::arg("density"), py::arg("temperature"), py::arg("seed") = std::random_device{}(), py::arg("r_int") = 1.0, py::arg("r_cut") = 2.5, py::arg("use_pbc") = false)
       .def_property_readonly("num_particles", &System::get_num_particles, "Número de partículas en el sistema")
       .def_property_readonly("side_length", &System::get_side_length, "Longitud del lado del sistema")
       .def_property_readonly("density", &System::get_density, "Densidad del sistema")
       .def_property_readonly("temperature", &System::get_temperature, "Temperatura del sistema")
+      .def_property_readonly("use_pbc", &System::get_use_pbc, "Indica si se usan condiciones de frontera periódicas")
       .def_property_readonly("x", &System::get_x, "Posiciones x de las partículas")
       .def_property_readonly("y", &System::get_y, "Posiciones y de las partículas")
       .def_property_readonly("vx", &System::get_vx, "Velocidades x de las partículas")
@@ -138,6 +139,7 @@ PYBIND11_MODULE(mdmc_core, m) {
       .def("get_y_values", &Observables::get_y_values, "Centros de celda para la densidad n(y)")
       .def("get_r_values", &Observables::get_r_values, "Centros de bin para g(r)")
       .def("get_mean_potential_energy", &Observables::get_mean_potential_energy, "Energia potencial media")
+      .def("get_potential_energy_dispersion", &Observables::get_potential_energy_dispersion, "Dispersion de la energia potencial")
       .def("get_mean_kinetic_energy", &Observables::get_mean_kinetic_energy, "Energia cinetica media")
       .def("get_mean_total_energy", &Observables::get_mean_total_energy, "Energia total media")
       .def("get_energy_dispersion", &Observables::get_energy_dispersion, "Dispersion de la energia total")

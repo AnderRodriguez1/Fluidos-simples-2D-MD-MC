@@ -15,8 +15,11 @@ MDSimulation::MDSimulation(System& system, double dt, double tau, double r_skin)
     ncells_side = std::max(1, static_cast<int>(system.get_side_length() / cell_size)); // Numero de celdas por lado, minimo 1
     cells.resize(ncells_side * ncells_side); // Redimensionar la lista de celdas para contener todas las celdas del sistema
 
+    use_pbc = system.get_use_pbc(); // Obtener si se usan condiciones de frontera periódicas del sistema
+
     build_neighbor_list(); // Construir la lista de vecinos inicial para la configuración inicial del sistema
     compute_accelerations(); // Calcular las aceleraciones iniciales para la configuración inicial del sistema
+
 }
 
 void MDSimulation::compute_accelerations(){
@@ -28,10 +31,17 @@ void MDSimulation::compute_accelerations(){
     const auto& y = system.get_y();
     double dx, dy, distance_squared, r_inv;
     double r_cut_squared = r_cut * r_cut; // Precalcular r_cut^2 para optimizar el rendimiento
+    const double side_length = system.get_side_length();
 
     for (const auto& [i, j] : neighbor_list){
         dx = x[i] - x[j];
         dy = y[i] - y[j];
+
+        if (use_pbc){
+            dx -= side_length * std::round(dx / side_length); // Corregir la distancia en x para condiciones de frontera periódicas
+            dy -= side_length * std::round(dy / side_length); // Corregir la distancia en y para condiciones de frontera periódicas
+        }
+
         distance_squared = dx * dx + dy * dy;
 
         if (distance_squared > r_cut_squared) continue; // Ignorar interacciones más allá del radio de corte
@@ -70,21 +80,39 @@ void MDSimulation::md_step(){
     for (int i = 0; i < num_particles; i++){
         new_x = x[i] + vx[i] * dt + 0.5 * ax[i] * dt * dt; // Actualizar posición x de la partícula i
         new_y = y[i] + vy[i] * dt + 0.5 * ay[i] * dt * dt; // Actualizar posición y de la partícula i
-        if (new_x < 0.0){
-            new_x = -new_x; // Condición de frontera reflectante en x
-            vx[i] = -vx[i]; // Invertir la velocidad x de la partícula i al reflejarse
-        }
-        if (new_x > side_length) {
-            new_x = 2.0 * side_length - new_x; // Condición de frontera reflectante en x
-            vx[i] = -vx[i]; // Invertir la velocidad x de la partícula i al reflejarse
-        }
-        if (new_y < 0.0){
-            new_y = -new_y; // Condición de frontera reflectante en y
-            vy[i] = -vy[i]; // Invertir la velocidad y de la partícula i al reflejarse
-        }
-        if (new_y > side_length) {
-            new_y = 2.0 * side_length - new_y; // Condición de frontera reflectante en y
-            vy[i] = -vy[i]; // Invertir la velocidad y de la partícula i al reflejarse
+        if (!use_pbc){
+            if (new_x < 0.0){
+                new_x = -new_x; // Condición de frontera reflectante en x
+                vx[i] = -vx[i]; // Invertir la velocidad x de la partícula i al reflejarse
+            }
+            if (new_x > side_length) {
+                new_x = 2.0 * side_length - new_x; // Condición de frontera reflectante en x
+                vx[i] = -vx[i]; // Invertir la velocidad x de la partícula i al reflejarse
+            }
+            if (new_y < 0.0){
+                new_y = -new_y; // Condición de frontera reflectante en y
+                vy[i] = -vy[i]; // Invertir la velocidad y de la partícula i al reflejarse
+            }
+            if (new_y > side_length) {
+                new_y = 2.0 * side_length - new_y; // Condición de frontera reflectante en y
+                vy[i] = -vy[i]; // Invertir la velocidad y de la partícula i al reflejarse
+            }
+        } else {
+            // IMPORTANTE: Como dt se asume pequeño, se pueden usar if y ya, pero para un dt grande (o para mayor seguridad)
+            // habría que usar un fmod, por si acaso la particula se sale de la caja más de una vez en un solo paso, 
+            // aunque con los parámetros que se van a usar no debería pasar
+            if (new_x <= 0.0){
+                new_x += side_length; // Condición de frontera periódica en x
+            }
+            if (new_x >= side_length){
+                new_x -= side_length; // Condición de frontera periódica en x
+            }
+            if (new_y <= 0.0){
+                new_y += side_length; // Condición de frontera periódica en y
+            }
+            if (new_y >= side_length){
+                new_y -= side_length; // Condición de frontera periódica en y
+            }
         }
         x[i] = new_x; // Actualizar la posición x de la partícula
         y[i] = new_y; // Actualizar la posición y de la partícula
@@ -135,6 +163,7 @@ void MDSimulation::build_neighbor_list(){
     const auto& y = system.get_y();
     double dx, dy, distance_squared;
     double r_list_cut_squared = (r_cut + r_skin) * (r_cut + r_skin); // Precalcular el radio de corte más la piel al cuadrado para optimizar el rendimiento
+    const double side_length = system.get_side_length();
 
     int cell_x, cell_y;
     int nx, ny;
@@ -153,6 +182,12 @@ void MDSimulation::build_neighbor_list(){
 
                 dx = x[i] - x[j];
                 dy = y[i] - y[j];
+
+                if (use_pbc){
+                dx -= side_length * std::round(dx / side_length); // Corregir la distancia en x para condiciones de frontera periódicas
+                dy -= side_length * std::round(dy / side_length); // Corregir la distancia en y para condiciones de frontera periódicas
+            }
+
                 distance_squared = dx * dx + dy * dy;
                 if (distance_squared <= r_list_cut_squared){
                     neighbor_list.emplace_back(i, j); // Añadir la pareja de partículas a la lista de vecinos
@@ -168,13 +203,26 @@ void MDSimulation::build_neighbor_list(){
             nx = cell_x + ox;
             ny = cell_y + oy;
 
-            if (nx < 0 || nx >= ncells_side || ny < 0 || ny >= ncells_side) continue; // Ignorar celdas fuera de los límites del sistema
+            if (use_pbc){
+                nx = (nx + ncells_side) % ncells_side; // Corregir el índice de la celda en x para condiciones de frontera periódicas
+                ny = (ny + ncells_side) % ncells_side; // Corregir el índice de la celda en y para condiciones de frontera periódicas
+            } else {
+
+                if (nx < 0 || nx >= ncells_side || ny < 0 || ny >= ncells_side) continue; // Ignorar celdas fuera de los límites del sistema
+            }
+
             neighbor_cell_index = ny * ncells_side + nx;
 
             for (int i : cell_particles){
                 for (int j : cells[neighbor_cell_index]){
                     dx = x[i] - x[j];
                     dy = y[i] - y[j];
+
+                    if (use_pbc){
+                    dx -= side_length * std::round(dx / side_length); // Corregir la distancia en x para condiciones de frontera periódicas
+                    dy -= side_length * std::round(dy / side_length); // Corregir la distancia en y para condiciones de frontera periódicas
+                }
+
                     distance_squared = dx * dx + dy * dy;
                     if (distance_squared <= r_list_cut_squared){
                         neighbor_list.emplace_back(i, j); // Añadir la pareja de partículas a la lista de vecinos
@@ -197,10 +245,17 @@ bool MDSimulation::needs_rebuild(){
     double dx, dy, distance_squared;
     int num_particles = system.get_num_particles();
     double r_skin_squared_half = (r_skin * r_skin) / 4.0; // Precalcular r_skin^2 / 4 para optimizar el rendimiento
+    const double side_length = system.get_side_length();
 
     for (int i = 0; i < num_particles; i++){
         dx = x[i] - x_ref[i];
         dy = y[i] - y_ref[i];
+
+        if (use_pbc){
+            dx -= side_length * std::round(dx / side_length); // Corregir la distancia en x para condiciones de frontera periódicas
+            dy -= side_length * std::round(dy / side_length); // Corregir la distancia en y para condiciones de frontera periódicas
+        }
+
         distance_squared = dx * dx + dy * dy;
 
         if (distance_squared > r_skin_squared_half){

@@ -3,15 +3,17 @@ import numpy as np
 import tqdm
 from pathlib import Path
 
-def run_md_simulation(num_particles, density, temperature, equil_steps, measure_steps, delta_x, delta_r, output_file, seed=None, r_int=1.0, r_cut=2.5, r_skin=0.5, dt=0.001, tau=0.1, sample_stride=100):
+def run_md_simulation(num_particles, density, temperature, equil_steps, measure_steps, delta_x, delta_r, 
+                      output_file, seed=None, r_int=1.0, r_cut=2.5, r_skin=0.5, dt=0.001, 
+                      tau=0.1, sample_stride=100, use_pbc=False):
     """
     Funcion para hacer simulación de dinámica molecular 2D. Guarda un .npz con los resultados.
     """
 
     if seed is not None:
-        system = mdmc.System(num_particles=num_particles, density=density, temperature=temperature, r_int=r_int, r_cut=r_cut, seed=seed)
+        system = mdmc.System(num_particles=num_particles, density=density, temperature=temperature, r_int=r_int, r_cut=r_cut, seed=seed, use_pbc=use_pbc)
     else:
-        system = mdmc.System(num_particles=num_particles, density=density, temperature=temperature, r_int=r_int, r_cut=r_cut)
+        system = mdmc.System(num_particles=num_particles, density=density, temperature=temperature, r_int=r_int, r_cut=r_cut, use_pbc=use_pbc)
 
     system.initialize_particles_random()
     system.initialize_velocities()
@@ -53,6 +55,10 @@ def run_md_simulation(num_particles, density, temperature, equil_steps, measure_
     pbar.close()
 
     # Guardar resultados en un archivo .npz
+
+    u_int_mean = observables.get_mean_potential_energy() / num_particles
+    u_int_dispersion = observables.get_potential_energy_dispersion() / num_particles
+
     output_path = Path(output_file)
     output_path.parent.mkdir(parents=True, exist_ok=True)
     np.savez(output_path,
@@ -74,7 +80,9 @@ def run_md_simulation(num_particles, density, temperature, equil_steps, measure_
              y_values=observables.get_y_values(),
              r_values=observables.get_r_values(),
              g_r=observables.get_g_r(),
-             density_profile=observables.get_density())
+             density_profile=observables.get_density(),
+             u_int_mean=u_int_mean,
+             u_int_dispersion=u_int_dispersion)
 
 
 

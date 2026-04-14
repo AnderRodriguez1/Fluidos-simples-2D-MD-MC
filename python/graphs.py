@@ -5,8 +5,8 @@ import matplotlib.pyplot as plt
 
 # ===== RUTAS (solo cambia estas) =====
 REPO_ROOT = Path(__file__).resolve().parent.parent
-MC_FILE = REPO_ROOT / "results" / "mc_simulation_N1000_rho0.8_T1.0.npz"
-MD_FILE = REPO_ROOT / "results" / "md_simulation_N1000_rho0.8_T1.0.npz"
+MC_FILE = REPO_ROOT / "results" / "mc_simulation_N1000_rho0.8_T1.0_PBCTrue.npz"
+MD_FILE = REPO_ROOT / "results" / "md_simulation_N1000_rho0.8_T1.0_PBCTrue.npz"
 OUT_DIR = REPO_ROOT / "results" / "plots"
 
 

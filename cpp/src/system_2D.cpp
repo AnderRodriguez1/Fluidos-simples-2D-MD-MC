@@ -7,8 +7,8 @@
 #include <numeric>
 
 // Constructor de System, se le pasa el número de partículas, la densidad, y la temperatura. A partir de esto se calcula la longitud
-System::System(int num_particles, double density, double temperature, unsigned int seed, double r_int, double r_cut)
-    : num_particles(num_particles), density(density), temperature(temperature), rng(seed), uniform_dist(0.0, 1.0), r_int(r_int), r_cut(r_cut) {
+System::System(int num_particles, double density, double temperature, unsigned int seed, double r_int, double r_cut, bool use_pbc)
+    : num_particles(num_particles), density(density), temperature(temperature), rng(seed), uniform_dist(0.0, 1.0), r_int(r_int), r_cut(r_cut), use_pbc(use_pbc) {
 
         if (density <= 0.0 || num_particles <= 0 || temperature <= 0.0) {
             throw std::invalid_argument("Density, number of particles and temperature must be positive.");
@@ -125,10 +125,19 @@ double System::total_potential_energy() const{
     const auto& x = get_x();
     const auto& y = get_y();
     double distance_squared;
+    double dx, dy;
 
     for (int i = 0; i < num_particles; i++){
         for (int j = i + 1; j < num_particles; j++){
-            distance_squared = (x[i] - x[j]) * (x[i] - x[j]) + (y[i] - y[j]) * (y[i] - y[j]);
+            dx = x[i] - x[j];
+            dy = y[i] - y[j];
+
+            if (use_pbc){
+                dx -= side_length * std::round(dx / side_length); // Corregir la distancia en x para condiciones de frontera periódicas
+                dy -= side_length * std::round(dy / side_length); // Corregir la distancia en y para condiciones de frontera periódicas
+            }
+
+            distance_squared = dx * dx + dy * dy;
             if (distance_squared > r_cut * r_cut) continue; // Ignorar interacciones más allá del radio de corte
             total_energy += pair_potential_energy(distance_squared);
         }

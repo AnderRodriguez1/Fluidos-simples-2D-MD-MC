@@ -12,7 +12,9 @@ MCSimulation::MCSimulation(System& system, double eta, unsigned int seed):
     particle_dist(0, system.get_num_particles() - 1), // Distribucion uniforme para elegir particula, excluyendo las paredes
     accepted_moves(0), 
     total_moves(0) 
-    {}
+    {
+        use_pbc = system.get_use_pbc(); // Obtener si se usan condiciones de frontera periódicas del sistema
+    }
 
 // Paso MC, se escogen N particulas al azar, se les propone un movimiento aleatorio, y se acepta o rechaza segun si se solapan o 
 // no con las particulas vecinas
@@ -20,6 +22,7 @@ void MCSimulation::mc_step() {
     int total_tries = system.get_num_particles(); // Se intentan N movimientos por paso Monte Carlo
     accepted_moves = 0;
     total_moves = total_tries;
+    const double side_length = system.get_side_length(); // Para evitar llamadas repetidas a system.get_side_length() dentro del bucle
 
     const auto& x = system.get_x(); // Para evitar llamadas repetidas a system.get_x() dentro del bucle
     const auto& y = system.get_y(); // Para evitar llamadas repetidas a system.get_y() dentro del bucle
@@ -39,8 +42,15 @@ void MCSimulation::mc_step() {
         double new_y = y[particle_index] + dy;
 
         // Verificar el movimiento
-        if (new_x < 0 || new_x > system.get_side_length() || new_y < 0 || new_y > system.get_side_length()) {
-            continue; // Rechazar el movimiento si sale de la caja
+        if (use_pbc) {
+            if (new_x < 0) new_x += side_length;
+            if (new_x >= side_length) new_x -= side_length;
+            if (new_y < 0) new_y += side_length;
+            if (new_y >= side_length) new_y -= side_length;
+        }else{
+            if (new_x < 0 || new_x > system.get_side_length() || new_y < 0 || new_y > system.get_side_length()) {
+                continue; // Rechazar el movimiento si sale de la caja
+            }
         }
         double energy_diff = compute_energy_difference(particle_index, new_x, new_y);
         if (energy_diff <= 0){
@@ -90,12 +100,29 @@ double MCSimulation::compute_energy_difference(int particle_index, double new_x,
     double new_distance_squared;
     double old_contribution, new_contribution;
     double r_cut2 = system.get_r_cut() * system.get_r_cut();
+    double dx, dy, new_dx, new_dy;
+    double side_length = system.get_side_length(); // Para evitar llamadas repetidas a system.get_side_length() dentro del bucle
 
     // Calcular la energía de interacción con las partículas vecinas antes del movimiento
     for (int i = 0; i < system.get_num_particles(); i++) {
         if (i != particle_index) {
-            distance_squared = (x[particle_index] - x[i]) * (x[particle_index] - x[i]) + (y[particle_index] - y[i]) * (y[particle_index] - y[i]);
-            new_distance_squared = (new_x - x[i]) * (new_x - x[i]) + (new_y - y[i]) * (new_y - y[i]);
+            dx = x[particle_index] - x[i];
+            dy = y[particle_index] - y[i];
+            if (use_pbc){
+                dx -= side_length * std::round(dx / side_length); // Corregir la distancia en x para condiciones de frontera periódicas
+                dy -= side_length * std::round(dy / side_length); // Corregir la distancia en y para condiciones de frontera periódicas
+            }
+            distance_squared = dx * dx + dy * dy;
+
+            new_dx = new_x - x[i];
+            new_dy = new_y - y[i];
+
+            if (use_pbc){
+                new_dx -= side_length * std::round(new_dx / side_length); // Corregir la distancia en x para condiciones de frontera periódicas
+                new_dy -= side_length * std::round(new_dy / side_length); // Corregir la distancia en y para condiciones de frontera periódicas
+            }
+
+            new_distance_squared = new_dx * new_dx + new_dy * new_dy;
 
             old_contribution = (distance_squared < r_cut2) ? system.pair_potential_energy(distance_squared) : 0.0; // Contribución a la energía antes del movimiento
             new_contribution = (new_distance_squared < r_cut2) ? system.pair_potential_energy(new_distance_squared) : 0.0; // Contribución a la energía después del movimiento

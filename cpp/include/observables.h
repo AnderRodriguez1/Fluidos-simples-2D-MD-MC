@@ -24,6 +24,9 @@ class Observables {
     double total_energy_sum; // Suma acumulada de la energia total
     double total_energy_sq_sum; // Suma acumulada de E^2 para la dispersion
     int num_energy_samples; // Numero de muestras de energia acumuladas
+    double potential_energy_sq_sum; // Suma acumulada de la energia potencial al cuadrado, para calcular la dispersion de la energia potencial
+
+    bool use_pbc; // Indica si usar condiciones de frontera periódicas, se obtiene del sistema
 
     public:
     // Constructor, se le pasa el sistema, la anchura de la discretización para la densidad, y la anchura del bin para g(r) 
@@ -46,6 +49,7 @@ class Observables {
     std::vector<double> get_r_values(); // Centros de bin para g(r)
 
     double get_mean_potential_energy(); // Energia potencial media
+    double get_potential_energy_dispersion(); // Desviacion tipica de la energia potencial
     double get_mean_kinetic_energy(); // Energia cinetica media
     double get_mean_total_energy(); // Energia total media
     double get_energy_dispersion(); // Desviacion tipica de la energia total
