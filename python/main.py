@@ -14,6 +14,7 @@ DELTA_R = 0.1
 ETA = 0.5
 SAMPLE_STRIDE = 100
 USE_PBC = False # Condiciones de contorno periodicas
+USE_LJ = False # Usar potencial de Lennard-Jones en la dinámica molecular
 
 # Para dinamica molecular
 R_INT = 1.0
@@ -32,7 +33,7 @@ def main():
         print(f"Simulando para N={num_particles} partículas...")
 
         # Simulación monte carlo
-        mc_output_file = OUTPUT_DIR / f"mc_simulation_N{num_particles}_rho{DENSITY}_T{TEMPERATURE}_PBC{USE_PBC}.npz"
+        mc_output_file = OUTPUT_DIR / f"mc_simulation_N{num_particles}_rho{DENSITY}_T{TEMPERATURE}_PBC{USE_PBC}_LJ{USE_LJ}.npz"
 
         mc_simulation.run_mc_simulation(num_particles=num_particles,
                                     density=DENSITY,
@@ -44,10 +45,11 @@ def main():
                                     eta=ETA,
                                     output_file=mc_output_file,
                                     sample_stride=SAMPLE_STRIDE,
-                                    use_pbc=USE_PBC)
+                                    use_pbc=USE_PBC,
+                                    use_lj=USE_LJ)
         
         # Simulación dinámica molecular
-        md_output_file = OUTPUT_DIR / f"md_simulation_N{num_particles}_rho{DENSITY}_T{TEMPERATURE}_PBC{USE_PBC}.npz"
+        md_output_file = OUTPUT_DIR / f"md_simulation_N{num_particles}_rho{DENSITY}_T{TEMPERATURE}_PBC{USE_PBC}_LJ{USE_LJ}.npz"
 
         md_simulation.run_md_simulation(num_particles=num_particles,
                                     density=DENSITY,
@@ -63,7 +65,8 @@ def main():
                                     tau=TAU,
                                     output_file=md_output_file,
                                     sample_stride=SAMPLE_STRIDE,
-                                    use_pbc=USE_PBC)
+                                    use_pbc=USE_PBC,
+                                    use_lj=USE_LJ)
 
 if __name__ == "__main__":
     main()

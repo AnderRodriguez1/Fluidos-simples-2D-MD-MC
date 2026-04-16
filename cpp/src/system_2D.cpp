@@ -7,8 +7,8 @@
 #include <numeric>
 
 // Constructor de System, se le pasa el número de partículas, la densidad, y la temperatura. A partir de esto se calcula la longitud
-System::System(int num_particles, double density, double temperature, unsigned int seed, double r_int, double r_cut, bool use_pbc)
-    : num_particles(num_particles), density(density), temperature(temperature), rng(seed), uniform_dist(0.0, 1.0), r_int(r_int), r_cut(r_cut), use_pbc(use_pbc) {
+System::System(int num_particles, double density, double temperature, unsigned int seed, double r_int, double r_cut, bool use_pbc, bool use_lj)
+    : num_particles(num_particles), density(density), temperature(temperature), rng(seed), uniform_dist(0.0, 1.0), r_int(r_int), r_cut(r_cut), use_pbc(use_pbc), use_lj(use_lj) {
 
         if (density <= 0.0 || num_particles <= 0 || temperature <= 0.0) {
             throw std::invalid_argument("Density, number of particles and temperature must be positive.");
@@ -116,7 +116,13 @@ double System::pair_potential_energy(double distance_squared) const{
     // Implementación de la energía de interacción entre dos partículas
     // Potencial de Lennard-Jones simplificado, solo la parte repulsiva
     double r_inv = 1.0 / distance_squared; // 1/r^2
-    return r_inv * r_inv * r_inv; 
+    double r_inv3 = r_inv * r_inv * r_inv; // 1/r^6
+    if (use_lj){
+        return (r_inv3 * r_inv3) - (r_inv3); // Potencial de Lennard-Jones completo
+    }else{
+        return r_inv3; 
+    }
+    
 }
 
 double System::total_potential_energy() const{
@@ -158,7 +164,6 @@ void System::initialize_velocities(){
         vx[i] -= center_mass_velocity_x; // Restar la velocidad del centro de masa a la velocidad x de la partícula i
         vy[i] -= center_mass_velocity_y; // Restar la velocidad del centro de masa a la velocidad y de la partícula i
     }
-
     double kinetic_energy = total_kinetic_energy();
     double lambda = sqrt((num_particles * temperature) / kinetic_energy); // Factor de escala para ajustar la energía cinética a la temperatura deseada
     for (int i = 0; i < num_particles; i++){

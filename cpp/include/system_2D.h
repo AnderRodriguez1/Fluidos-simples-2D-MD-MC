@@ -31,13 +31,15 @@ class System{
     double r_cut; // Radio de corte para calcular las fuerzas entre partículas
 
     bool use_pbc; // Indica si usar condiciones de frontera periódicas, si False, paredes
+
+    bool use_lj; // Indica el uso del potencial de Lennard-Jones, si False, potencial solo repulsivo 1/r^6
    
 
     public:
     // Constructor, se le pasa el número de partículas, la densidad, y la temperatura. A partir de esto se calcula la longitud 
     // del sistema, y se inicializan las posiciones y velocidades de las partículas.
     System(int num_particles, double density, double temperature, unsigned int seed = std::random_device{}(),
-           double r_int = 1.0, double r_cut = 2.5, bool use_pbc = false); 
+           double r_int = 1.0, double r_cut = 2.5, bool use_pbc = false, bool use_lj = false); 
 
     int get_num_particles() const { return num_particles; } // Getter para el número de partículas
     double get_side_length() const { return side_length; } // Getter para la longitud del sistema
@@ -83,5 +85,7 @@ class System{
     std::vector<double>& get_vy_ref() { return vy; }
 
     bool get_use_pbc() const { return use_pbc; } // Getter para saber si se usan condiciones de frontera periódicas
+
+    bool get_use_lj() const { return use_lj; } // Getter para saber si se usa el potencial de Lennard-Jones
 
 };

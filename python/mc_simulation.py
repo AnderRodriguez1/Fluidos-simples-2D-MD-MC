@@ -4,11 +4,11 @@ import tqdm
 from pathlib import Path
 
 def run_mc_simulation(num_particles, density, temperature, equil_steps, measure_steps, eta, output_file,
-                      delta_x, delta_r,seed=None, sample_stride=100, use_pbc=False):
+                      delta_x, delta_r,seed=None, sample_stride=100, use_pbc=False, use_lj=False):
     """
     Ejecuta la simulación de Monte Carlo para un sistema de partículas en 2D y genera un .npz con los resultados.
     """
-    system = mdmc.System(num_particles=num_particles, density=density, temperature=temperature, use_pbc=use_pbc)
+    system = mdmc.System(num_particles=num_particles, density=density, temperature=temperature, use_pbc=use_pbc, use_lj=use_lj)
 
     if seed is not None:
         mcsimulation = mdmc.MCSimulation(system, eta=eta, seed=seed)
@@ -78,6 +78,8 @@ def run_mc_simulation(num_particles, density, temperature, equil_steps, measure_
     output_path.parent.mkdir(parents=True, exist_ok=True)
     np.savez(output_path,
              method="mc",
+             pbc=use_pbc,
+             lj=use_lj,
              num_particles=num_particles,
              density=density,
              temperature=temperature,

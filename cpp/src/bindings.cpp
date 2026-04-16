@@ -44,6 +44,7 @@ PYBIND11_MODULE(mdmc_core, m) {
       .def_property_readonly("density", &System::get_density, "Densidad del sistema")
       .def_property_readonly("temperature", &System::get_temperature, "Temperatura del sistema")
       .def_property_readonly("use_pbc", &System::get_use_pbc, "Indica si se usan condiciones de frontera periódicas")
+      .def_property_readonly("use_lj", &System::get_use_lj, "Indica si se usa el potencial de Lennard-Jones")
       .def_property_readonly("x", &System::get_x, "Posiciones x de las partículas")
       .def_property_readonly("y", &System::get_y, "Posiciones y de las partículas")
       .def_property_readonly("vx", &System::get_vx, "Velocidades x de las partículas")

@@ -5,15 +5,15 @@ from pathlib import Path
 
 def run_md_simulation(num_particles, density, temperature, equil_steps, measure_steps, delta_x, delta_r, 
                       output_file, seed=None, r_int=1.0, r_cut=2.5, r_skin=0.5, dt=0.001, 
-                      tau=0.1, sample_stride=100, use_pbc=False):
+                      tau=0.1, sample_stride=100, use_pbc=False, use_lj=False):
     """
     Funcion para hacer simulación de dinámica molecular 2D. Guarda un .npz con los resultados.
     """
 
     if seed is not None:
-        system = mdmc.System(num_particles=num_particles, density=density, temperature=temperature, r_int=r_int, r_cut=r_cut, seed=seed, use_pbc=use_pbc)
+        system = mdmc.System(num_particles=num_particles, density=density, temperature=temperature, r_int=r_int, r_cut=r_cut, seed=seed, use_pbc=use_pbc, use_lj=use_lj)
     else:
-        system = mdmc.System(num_particles=num_particles, density=density, temperature=temperature, r_int=r_int, r_cut=r_cut, use_pbc=use_pbc)
+        system = mdmc.System(num_particles=num_particles, density=density, temperature=temperature, r_int=r_int, r_cut=r_cut, use_pbc=use_pbc, use_lj=use_lj)
 
     #system.initialize_particles_random()
     system.initialize_velocities()
@@ -63,6 +63,8 @@ def run_md_simulation(num_particles, density, temperature, equil_steps, measure_
     output_path.parent.mkdir(parents=True, exist_ok=True)
     np.savez(output_path,
              method="md",
+             pbc=use_pbc,
+             lj=use_lj,
              num_particles=num_particles,
              density=density,
              temperature=temperature,

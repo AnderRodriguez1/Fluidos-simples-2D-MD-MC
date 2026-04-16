@@ -17,6 +17,8 @@ MDSimulation::MDSimulation(System& system, double dt, double tau, double r_skin)
 
     use_pbc = system.get_use_pbc(); // Obtener si se usan condiciones de frontera periódicas del sistema
 
+    use_lj = system.get_use_lj(); // Obtener si se usa el potencial de Lennard-Jones del sistema
+
     build_neighbor_list(); // Construir la lista de vecinos inicial para la configuración inicial del sistema
     compute_accelerations(); // Calcular las aceleraciones iniciales para la configuración inicial del sistema
 
@@ -29,7 +31,7 @@ void MDSimulation::compute_accelerations(){
     double acceleration_magnitude;
     const auto& x = system.get_x();
     const auto& y = system.get_y();
-    double dx, dy, distance_squared, r_inv;
+    double dx, dy, distance_squared, r_inv, r_inv3; //r_inv3 es 1/r^6
     double r_cut_squared = r_cut * r_cut; // Precalcular r_cut^2 para optimizar el rendimiento
     const double side_length = system.get_side_length();
 
@@ -47,7 +49,14 @@ void MDSimulation::compute_accelerations(){
         if (distance_squared > r_cut_squared) continue; // Ignorar interacciones más allá del radio de corte
 
         r_inv = 1.0 / distance_squared; // 1/r^2
-        acceleration_magnitude = 6.0 * r_inv * r_inv * r_inv * r_inv; // 6/r^8, derivada del potencial de Lennard-Jones simplificado
+        r_inv3 = r_inv * r_inv * r_inv; // 1/r^6
+
+        if (use_lj){
+            acceleration_magnitude = 6.0 * r_inv * r_inv3 *(2 * r_inv3 - 1); // Derivada del potencial de Lennard-Jones completo
+        }else{
+            acceleration_magnitude = 6.0 * r_inv * r_inv3; // 6/r^8, derivada del potencial de Lennard-Jones simplificado
+        }
+        
         ax[i] += acceleration_magnitude * dx; // Componente x de la aceleración
         ay[i] += acceleration_magnitude * dy; // Componente y de la aceleración
         ax[j] -= acceleration_magnitude * dx; // Acción y reacción, componente x de la aceleración
@@ -72,6 +81,7 @@ void MDSimulation::md_step(){
     
     double theta;
     double lambda;
+    int delta; // 1 si pbc, 0 si no
 
     int num_particles = system.get_num_particles();
 
@@ -130,7 +140,8 @@ void MDSimulation::md_step(){
         vy[i] = new_vy; // Actualizar la velocidad y de la partícula i
     }
 
-    theta = system.total_kinetic_energy() / num_particles;
+    delta = use_pbc ? 1 : 0;
+    theta = system.total_kinetic_energy() / (num_particles - delta);
     lambda = sqrt(1 + dt * (system.get_temperature() / theta - 1) / tau);
 
     for (int i = 0; i < num_particles; i++){
