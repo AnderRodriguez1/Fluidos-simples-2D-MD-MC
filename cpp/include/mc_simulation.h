@@ -15,6 +15,7 @@ class MCSimulation {
     private:
     System& system; // Sistema, se referencia, no se copia
     double eta; // Amplitud del ruido
+    double side_length; // Longitud del lado del sistema, se obtiene del sistema
     int accepted_moves; // Contador de movimientos aceptados
     int total_moves; // Contador de movimientos totales
     std::mt19937 rng; // Generador de números aleatorios
@@ -26,6 +27,14 @@ class MCSimulation {
     double compute_energy_difference(int particle_index, double new_x, double new_y) const;
 
     bool use_pbc; // Indica si usar condiciones de frontera periódicas, se obtiene del sistema
+
+    int ncells_side; // Numero de celdas por lado, para las celdas de las listas de vecinos
+    double cell_size; // Tamaño de las celdas
+    std::vector<std::vector<int>> cells; // Lista de celdas, cada celda contiene un vector con los indices de las partículas que están en esa celda
+
+    double r_cut; // Radio de corte para la lista de vecinos, se obtiene del sistema
+
+    void build_cells(); // Construye las celdas
 
     public:
     // Constructor, se le pasa el sistema, la amplitud del ruido, y una semilla para el generador de números aleatorios (opcional, por defecto se genera una semilla aleatoria con std::random_device())

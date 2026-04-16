@@ -15,7 +15,7 @@ def run_md_simulation(num_particles, density, temperature, equil_steps, measure_
     else:
         system = mdmc.System(num_particles=num_particles, density=density, temperature=temperature, r_int=r_int, r_cut=r_cut, use_pbc=use_pbc)
 
-    system.initialize_particles_random()
+    #system.initialize_particles_random()
     system.initialize_velocities()
 
     md_simulation = mdmc.MDSimulation(system=system, dt=dt, tau=tau, r_skin=r_skin)

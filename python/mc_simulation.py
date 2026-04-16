@@ -19,10 +19,22 @@ def run_mc_simulation(num_particles, density, temperature, equil_steps, measure_
 
 
     # Ajustar eta
-
+    patience = 10
+    patience_counter = 0
+    target_acceptance = 0.5
+    tolerance = 0.05
     for _ in range(10000):
         mcsimulation.mc_step()
         mcsimulation.adjust_eta()
+        rate = mcsimulation.acceptance_rate
+
+        if abs(rate - target_acceptance) < tolerance:
+            patience_counter += 1
+            if patience_counter >= patience:
+                break
+        else:
+            patience_counter = 0
+
 
 
     # Fase de equilibrio

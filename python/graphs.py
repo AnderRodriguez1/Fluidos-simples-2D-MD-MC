@@ -24,6 +24,9 @@ def load_case(path: Path):
 
     density_2d = density_flat.reshape(len(y), len(x))
 
+    u_int_mean = float(data["u_int_mean"])
+    u_int_dispersion = float(data["u_int_dispersion"])
+
     return {
         "method": str(data["method"]),
         "N": int(data["num_particles"]),
@@ -33,6 +36,8 @@ def load_case(path: Path):
         "r": r,
         "g_r": g_r,
         "density_2d": density_2d,
+        "u_int_mean": u_int_mean,
+        "u_int_dispersion": u_int_dispersion,
     }
 
 
@@ -58,13 +63,34 @@ def plot_density(case, out_path: Path):
     plt.tight_layout()
     plt.savefig(out_path, dpi=160)
     
+def compute_energy_from_gr(r, g_r, density):
+    """
+    Infiere la energia potencial con la integral de g(r) y la densidad
+    """
+    valid_idx = r > 0
+    r_valid = r[valid_idx]
+    g_r_valid = g_r[valid_idx]
 
+    integrand = np.pi * density * g_r_valid / (r_valid**5)
+
+    u_int_inferida = np.trapezoid(integrand, r_valid)
+    return u_int_inferida
 
 def main():
     mc_case = load_case(MC_FILE)
     md_case = load_case(MD_FILE)
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
+
+    print("Energía potencial media por partícula:")
+    print(f"MC: {mc_case['u_int_mean']:.5f} ± {mc_case['u_int_dispersion']:.5f}")
+    print(f"MD: {md_case['u_int_mean']:.5f} ± {md_case['u_int_dispersion']:.5f}")
+
+    print("\nEnergía potencial inferida a partir de g(r):")
+    u_int_mc_inferida = compute_energy_from_gr(mc_case["r"], mc_case["g_r"], mc_case["rho"])
+    u_int_md_inferida = compute_energy_from_gr(md_case["r"], md_case["g_r"], md_case["rho"])
+    print(f"MC: {u_int_mc_inferida:.5f}")
+    print(f"MD: {u_int_md_inferida:.5f}")
 
     # 1) Comparación g(r)
     plt.figure(figsize=(7, 4))
@@ -84,7 +110,8 @@ def main():
 
     # 3) Densidad 2D MD
     plot_density(md_case, OUT_DIR / "density_md.png")
-    plt.show()
+
+    
 
     print(f"Plots guardados en: {OUT_DIR}")
 
