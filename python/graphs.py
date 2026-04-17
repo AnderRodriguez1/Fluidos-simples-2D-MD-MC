@@ -22,8 +22,9 @@ def load_case(path: Path):
         "u_int_dispersion": float(data["u_int_dispersion"]),
         # Extraemos si es PBC o no mirando el nombre del archivo
         "pbc": "PBCTrue" in path.name,
-        # Extraemos si es Lennard-Jones mirando el nombre del archivo (si existe esa convención)
-        "use_lj": "LJTrue" in path.name
+        # Extraemos si es Lennard-Jones mirando el nombre del archivo
+        "use_lj": "LJTrue" in path.name,
+        "temperatures": np.array(data["temperatures"], dtype=float) if "temperatures" in data.files else None
     }
 
 def compute_energy_from_gr(r, g_r, density, use_lj=False):
@@ -41,6 +42,26 @@ def compute_energy_from_gr(r, g_r, density, use_lj=False):
     integrand = np.pi * density * g_r[valid_idx] * v_r
     return np.trapezoid(integrand, r_valid)
 
+def get_style(method, pbc, use_lj):
+    """Devuelve color y estilo de linea para cada combinacion"""
+    if method.lower() == "md":
+        color = "blue" if use_lj else "cyan"
+        marker = "s"
+    else:
+        color = "red" if use_lj else "orange"
+        marker = "o"
+
+    linestyle = "-" if pbc else "--"
+    fillstyle = "full" if pbc else "none"
+    label = f"{method.upper()} | {'PBC' if pbc else 'No PBC'} | {'LJ' if use_lj else 'Rep'}"
+    
+    return {"color": color, "marker": marker, "linestyle": linestyle, "fillstyle": fillstyle, "label": label}
+
+def extract_series(cases, method, pbc, use_lj):
+    """Filtra y extrae N y el valor de interes"""
+    filtered = sorted([c for c in cases if c["method"].lower() == method.lower() and c["pbc"] == pbc and c["use_lj"] == use_lj], key=lambda x: x["N"])
+    return filtered
+
 def main():
     OUT_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -51,92 +72,156 @@ def main():
     # Cargar y ordenar por N
     mc_cases = sorted([load_case(f) for f in mc_files], key=lambda c: c["N"])
     md_cases = sorted([load_case(f) for f in md_files], key=lambda c: c["N"])
+    all_cases = mc_cases + md_cases
 
-    # Separar en listas PBC y No PBC
-    mc_pbc = [c for c in mc_cases if c["pbc"]]
-    mc_nopbc = [c for c in mc_cases if not c["pbc"]]
-    
-    md_pbc = [c for c in md_cases if c["pbc"]]
-    md_nopbc = [c for c in md_cases if not c["pbc"]]
+    if not all_cases:
+        print("No se encontraron simulaciones `.npz` en la carpeta results.")
+        return
 
     print("--- Análisis de Energía y Validación Termodinámica ---")
-    for case in mc_cases + md_cases:
-        u_inferida = compute_energy_from_gr(case["r"], case["g_r"], case["rho"], case.get("use_lj", False))
-        pbc_str = "PBC" if case["pbc"] else "Sin PBC"
-        lj_str = "LJ" if case.get("use_lj", False) else "Repulsivo"
-        print(f"[{case['method'].upper()} {pbc_str} {lj_str} N={case['N']}] Energía Simulada: {case['u_int_mean']:.5f} | Inferida g(r): {u_inferida:.5f}")
+    for case in all_cases:
+        u_inferida = compute_energy_from_gr(case["r"], case["g_r"], case["rho"], case["use_lj"])
+        pbc_str = "PBC" if case["pbc"] else "Wall"
+        lj_str = "LJ" if case["use_lj"] else "Rep"
+        print(f"[{case['method'].upper()} {pbc_str} {lj_str} N={case['N']}] Simulada: {case['u_int_mean']:.5f} | Inferida g(r): {u_inferida:.5f}")
 
-    print("\n--- Comparación Detallada de Energía para N=2000 ---")
-    for case in mc_cases + md_cases:
-        if case["N"] == 2000:
-            u_inferida = compute_energy_from_gr(case["r"], case["g_r"], case["rho"], case.get("use_lj", False))
-            pbc_str = "PBC" if case["pbc"] else "Sin PBC"
-            lj_str = "LJ" if case.get("use_lj", False) else "Repulsivo"
-            error_relativo = abs(case["u_int_mean"] - u_inferida) / abs(case["u_int_mean"]) * 100 if case["u_int_mean"] != 0 else 0
-            print(f"[{case['method'].upper()} {pbc_str} {lj_str}]")
-            print(f"  Energía media simulada : {case['u_int_mean']:.5f}")
-            print(f"  Energía inferida g(r)  : {u_inferida:.5f}")
-            print(f"  Error relativo         : {error_relativo:.2f}%\n")
+    methods = ["md", "mc"]
+    pbcs = [True, False]
+    ljs = [True, False]
 
-    # 1) Convergencia de la Energía Media con N (Comparando PBC vs No PBC)
-    plt.figure(figsize=(8, 5))
-    if mc_pbc:
-        plt.plot([c["N"] for c in mc_pbc], [c["u_int_mean"] for c in mc_pbc], 'o-', label="MC (con PBC)", color="purple")
-    if mc_nopbc:
-        plt.plot([c["N"] for c in mc_nopbc], [c["u_int_mean"] for c in mc_nopbc], 'o--', label="MC (sin PBC)", color="mediumorchid", markerfacecolor='none')
-        
-    if md_pbc:
-        plt.plot([c["N"] for c in md_pbc], [c["u_int_mean"] for c in md_pbc], 's-', label="MD (con PBC)", color="orange")
-    if md_nopbc:
-        plt.plot([c["N"] for c in md_nopbc], [c["u_int_mean"] for c in md_nopbc], 's--', label="MD (sin PBC)", color="goldenrod", markerfacecolor='none')
+    # Convergencia de energía por partícula vs N (Separada por LJ/Rep)
+    for lj in ljs:
+        plt.figure(figsize=(10, 6))
+        for m in methods:
+            for p in pbcs:
+                series = extract_series(all_cases, m, p, lj)
+                if series:
+                    ns = [c["N"] for c in series]
+                    energies = [c["u_int_mean"] for c in series]
+                    style = get_style(m, p, lj)
+                    plt.plot(ns, energies, color=style["color"], marker=style["marker"], 
+                             linestyle=style["linestyle"], fillstyle=style["fillstyle"], label=style["label"])
 
-    plt.xlabel("N")
-    plt.ylabel(r"$\langle U \rangle / N$")
-    plt.title("Convergencia de la Energía Potencial (PBC vs Abierto)")
-    plt.grid(alpha=0.3)
-    plt.legend()
-    plt.tight_layout()
-    plt.savefig(OUT_DIR / "energy_convergence_pbc_vs_open.png", dpi=160)
-    plt.close()
-
-    # 2) Dispersión de Energía vs N 
-    plt.figure(figsize=(8, 5))
-    if mc_pbc:
-        plt.plot([c["N"] for c in mc_pbc], [c["u_int_dispersion"]/c["N"] for c in mc_pbc], 'o-', label="MC (con PBC)", color="purple")
-    if mc_nopbc:
-        plt.plot([c["N"] for c in mc_nopbc], [c["u_int_dispersion"]/c["N"] for c in mc_nopbc], 'o--', label="MC (sin PBC)", color="mediumorchid", markerfacecolor='none')
-        
-    if md_pbc:
-        plt.plot([c["N"] for c in md_pbc], [c["u_int_dispersion"]/c["N"] for c in md_pbc], 's-', label="MD (con PBC)", color="orange")
-    if md_nopbc:
-        plt.plot([c["N"] for c in md_nopbc], [c["u_int_dispersion"]/c["N"] for c in md_nopbc], 's--', label="MD (sin PBC)", color="goldenrod", markerfacecolor='none')
-
-    plt.xlabel("N")
-    plt.ylabel(r"Dispersión $\langle (\Delta U)^2 \rangle / N$")
-    plt.title("Fluctuaciones de Energía vs Tamaño del Sistema")
-    plt.grid(alpha=0.3)
-    plt.legend()
-    plt.tight_layout()
-    plt.savefig(OUT_DIR / "energy_dispersion_pbc_vs_open.png", dpi=160)
-    plt.close()
-
-    # 3) Superposición de las colas de g(r) para diferentes N en MC con PBC (para que se vea más limpio)
-    if mc_pbc:
-        plt.figure(figsize=(8, 5))
-        # Seleccionamos algunos estratégicos si hay muchos (por ej el primero, el del medio y el último)
-        elegidos = [mc_pbc[0], mc_pbc[len(mc_pbc)//2], mc_pbc[-1]]
-        for case in elegidos:
-            plt.plot(case["r"], case["g_r"], label=f"N={case['N']}")
-        plt.xlabel("r")
-        plt.ylabel("g(r)")
-        plt.title("Dependencia de g(r) con N (MC con PBC)")
+        pot_title = "Lennard-Jones" if lj else "Repulsivo"
+        plt.xlabel("Número de Partículas (N)")
+        plt.ylabel(r"Energía Potencial Media por Partícula $\langle U \rangle / N$")
+        plt.title(f"Convergencia de la Energía Potencial ({pot_title})")
         plt.grid(alpha=0.3)
-        plt.legend()
+        plt.legend(loc='best')
         plt.tight_layout()
-        plt.savefig(OUT_DIR / "gr_dependent_N_pbc.png", dpi=160)
-        plt.close()
+        plt.savefig(OUT_DIR / f"1_convergencia_energia_{'LJ' if lj else 'Rep'}.png", dpi=160)
 
-    print(f"\n¡Gráficas guardadas en {OUT_DIR}!")
+    # Fluctuaciones de energía potencial media vs N (Separada por LJ/Rep)
+    plt.figure(figsize=(10, 6))
+    for m in methods:
+        for p in pbcs:
+            for lj in ljs:
+                series = extract_series(all_cases, m, p, lj)
+                if series:
+                    ns = [c["N"] for c in series]
+                    fluctuations = [c["u_int_dispersion"]/c["N"] for c in series]
+                    style = get_style(m, p, lj)
+                    plt.plot(ns, fluctuations, color=style["color"], marker=style["marker"], 
+                             linestyle=style["linestyle"], fillstyle=style["fillstyle"], label=style["label"])
+
+    plt.xlabel("Número de Partículas (N)")
+    plt.ylabel(r"Dispersión $\langle (\Delta U)^2 \rangle / N$")
+    plt.title("Dispersión de la Energía Potencial Media por Partícula")
+    plt.grid(alpha=0.3)
+    plt.legend(loc='best')
+    plt.tight_layout()
+    plt.savefig(OUT_DIR / "2_fluctuaciones_energia.png", dpi=160)
+
+    # g(r) para N=2000: Comparación MC vs MD (Separada por PBC y LJ/Rep)
+    target_N = 2000
+    for p in pbcs:
+        for lj in ljs:
+            md_case = next((c for c in md_cases if c["N"] == target_N and c["pbc"] == p and c["use_lj"] == lj), None)
+            mc_case = next((c for c in mc_cases if c["N"] == target_N and c["pbc"] == p and c["use_lj"] == lj), None)
+
+            if md_case and mc_case:
+                plt.figure(figsize=(8, 5))
+                plt.plot(mc_case["r"], mc_case["g_r"], label=f"MC", color="purple")
+                plt.plot(md_case["r"], md_case["g_r"], '--', label=f"MD", color="orange")
+                
+                title_pbc = "PBC" if p else "No PBC"
+                title_lj = "Lennard-Jones" if lj else "Repulsivo"
+                plt.xlabel("Distancia Radial $r$")
+                plt.ylabel("Función de Correlación de Par $g(r)$")
+                plt.title(f"Comparación de Métodos, N={target_N}, {title_pbc}, {title_lj}")
+                plt.grid(alpha=0.3)
+                plt.legend()
+                plt.tight_layout()
+                plt.savefig(OUT_DIR / f"3_gr_MC_MD_PBC{p}_LJ{lj}.png", dpi=160)
+
+    # Comparacion de g(r) entre MD con LJ vs MD sin LJ (Separada por PBC) para N=2000
+    for p in pbcs:
+        md_lj = next((c for c in md_cases if c["N"] == target_N and c["pbc"] == p and c["use_lj"]), None)
+        md_rep = next((c for c in md_cases if c["N"] == target_N and c["pbc"] == p and not c["use_lj"]), None)
+
+        if md_lj and md_rep:
+            plt.figure(figsize=(8, 5))
+            plt.plot(md_rep["r"], md_rep["g_r"], label=r"Repulsivo ($r^{-6}$)", color="gray", linewidth=2)
+            plt.plot(md_lj["r"], md_lj["g_r"], label=r"Lennard-Jones ($r^{-12} - r^{-6}$)", color="blue", linewidth=2, alpha=0.8)
+            
+            title_pbc = "PBC" if p else "No PBC"
+            plt.xlabel("Distancia Radial $r$")
+            plt.ylabel("Función de Correlación de Par $g(r)$")
+            plt.title(f"Diferencia entre Potenciales | N={target_N} | {title_pbc}")
+            plt.grid(alpha=0.3)
+            plt.legend()
+            plt.tight_layout()
+            plt.savefig(OUT_DIR / f"4_gr_Atraccion_MD_PBC{p}.png", dpi=160)
+
+    # Integral termodinámica inferida desde g(r) vs N (Separada por LJ/Rep)
+    for lj in ljs:
+        plt.figure(figsize=(10, 6))
+        for m in methods:
+            for p in pbcs:
+                series = extract_series(all_cases, m, p, lj)
+                if series:
+                    ns = [c["N"] for c in series]
+                    energies_inf = [compute_energy_from_gr(c["r"], c["g_r"], c["rho"], lj) for c in series]
+                    style = get_style(m, p, lj)
+                    plt.plot(ns, energies_inf, color=style["color"], marker=style["marker"], 
+                             linestyle=style["linestyle"], fillstyle=style["fillstyle"], label=style["label"])
+
+        pot_title = "Lennard-Jones" if lj else "Repulsivo"
+        plt.xlabel("Número de Partículas (N)")
+        plt.ylabel(r"Energía Potencial Media Inferida desde $g(r)$")
+        plt.title(f"Integral Termodinámica ({pot_title})")
+        plt.grid(alpha=0.3)
+        plt.legend(loc='best')
+        plt.tight_layout()
+        plt.savefig(OUT_DIR / f"5_integral_gr_vs_N_{'LJ' if lj else 'Rep'}.png", dpi=160)
+
+    # Evolucion de la temperatura instantánea en MD (Separada por PBC y LJ/Rep) para N=2000
+    for p in pbcs:
+        for lj in ljs:
+            series = extract_series(md_cases, p, lj)
+            if series and any(c.get("temperatures") is not None for c in series):
+                plt.figure(figsize=(10, 6))
+
+                for case in series:
+                    temps = case.get("temperatures")
+                    if temps is not None:
+                        plt.plot(np.arange(len(temps)), temps, label=f"N={case['N']}", marker='', linestyle='-', alpha=0.85)
+
+                title_pbc = "PBC" if p else "Paredes Abiertas"
+                pot_title = "Lennard-Jones" if lj else "Repulsivo"
+                plt.xlabel("Muestra de Medición")
+                plt.ylabel("Temperatura Instantánea $T$")
+                plt.title(f"Evolución de la Temperatura en MD ({title_pbc} | {pot_title})")
+                plt.grid(alpha=0.3)
+                # La leyenda fuera de la gráfica
+                plt.legend(bbox_to_anchor=(1.02, 1), loc='upper left', frameon=False)
+                plt.tight_layout()
+                plt.savefig(OUT_DIR / f"6_T_evolucion_MD_PBC{p}_LJ{lj}.png", dpi=160)
+
+    print(f"\n¡Análisis completado! Revisa la carpeta {OUT_DIR} para ver los resultados.")
+    
+    # Mostrar gráficos en secuencia/pantalla al finalizar
+    plt.show()
 
 if __name__ == "__main__":
     main()

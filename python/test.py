@@ -1,7 +1,7 @@
 """
 Test del modulo mdmc_core (C++ con pybind11).
 """
-from mdmc import mdmc_core
+from mdmc import mdmc_core as mdmc
 import matplotlib.pyplot as plt
 import matplotlib.patches as patches
 import math
@@ -9,7 +9,7 @@ import math
 def test_system():
     try:
         # Crear sistema 2D e inicializar particulas en una malla dentro de la caja.
-        system = mdmc_core.System(num_particles=100, density=0.3, temperature=1.0, r_int=1.0)
+        system = mdmc.System(num_particles=100, density=0.3, temperature=1.0, r_int=2.5, r_cut=2.5, use_pbc=True, use_lj=True)
         system.initialize_particles_random()
         system.initialize_velocities()
 

@@ -16,6 +16,8 @@ SAMPLE_STRIDE = 100
 USE_PBC = False # Condiciones de contorno periodicas
 USE_LJ = False # Usar potencial de Lennard-Jones en la dinámica molecular
 
+BOOL_OPTIONS = [False, True]
+
 # Para dinamica molecular
 R_INT = 1.0
 R_CUT = 2.5
@@ -29,44 +31,45 @@ OUTPUT_DIR = MAIN_PATH.parent.parent / "results"
 def main():
 
     for num_particles in N_LIST:
+        for use_pbc in BOOL_OPTIONS:
+            for use_lj in BOOL_OPTIONS:
+                print(f"Simulando para N={num_particles} partículas, PBC={use_pbc}, LJ={use_lj}...")
 
-        print(f"Simulando para N={num_particles} partículas...")
+                # Simulación monte carlo
+                mc_output_file = OUTPUT_DIR / f"mc_simulation_N{num_particles}_rho{DENSITY}_T{TEMPERATURE}_PBC{use_pbc}_LJ{use_lj}.npz"
 
-        # Simulación monte carlo
-        mc_output_file = OUTPUT_DIR / f"mc_simulation_N{num_particles}_rho{DENSITY}_T{TEMPERATURE}_PBC{USE_PBC}_LJ{USE_LJ}.npz"
+                mc_simulation.run_mc_simulation(num_particles=num_particles,
+                                            density=DENSITY,
+                                            temperature=TEMPERATURE,
+                                            equil_steps=EQUIL_STEPS,
+                                            measure_steps=MEASURE_STEPS,
+                                            delta_x=DELTA_X,
+                                            delta_r=DELTA_R,
+                                            eta=ETA,
+                                            output_file=mc_output_file,
+                                            sample_stride=SAMPLE_STRIDE,
+                                            use_pbc=use_pbc,
+                                            use_lj=use_lj)
+                
+                # Simulación dinámica molecular
+                md_output_file = OUTPUT_DIR / f"md_simulation_N{num_particles}_rho{DENSITY}_T{TEMPERATURE}_PBC{use_pbc}_LJ{use_lj}.npz"
 
-        mc_simulation.run_mc_simulation(num_particles=num_particles,
-                                    density=DENSITY,
-                                    temperature=TEMPERATURE,
-                                    equil_steps=EQUIL_STEPS,
-                                    measure_steps=MEASURE_STEPS,
-                                    delta_x=DELTA_X,
-                                    delta_r=DELTA_R,
-                                    eta=ETA,
-                                    output_file=mc_output_file,
-                                    sample_stride=SAMPLE_STRIDE,
-                                    use_pbc=USE_PBC,
-                                    use_lj=USE_LJ)
-        
-        # Simulación dinámica molecular
-        md_output_file = OUTPUT_DIR / f"md_simulation_N{num_particles}_rho{DENSITY}_T{TEMPERATURE}_PBC{USE_PBC}_LJ{USE_LJ}.npz"
-
-        md_simulation.run_md_simulation(num_particles=num_particles,
-                                    density=DENSITY,
-                                    temperature=TEMPERATURE,
-                                    equil_steps=EQUIL_STEPS,
-                                    measure_steps=MEASURE_STEPS,
-                                    delta_x=DELTA_X,
-                                    delta_r=DELTA_R,
-                                    r_int=R_INT,
-                                    r_cut=R_CUT,
-                                    r_skin=R_SKIN,
-                                    dt=DT,
-                                    tau=TAU,
-                                    output_file=md_output_file,
-                                    sample_stride=SAMPLE_STRIDE,
-                                    use_pbc=USE_PBC,
-                                    use_lj=USE_LJ)
+                md_simulation.run_md_simulation(num_particles=num_particles,
+                                            density=DENSITY,
+                                            temperature=TEMPERATURE,
+                                            equil_steps=EQUIL_STEPS,
+                                            measure_steps=MEASURE_STEPS,
+                                            delta_x=DELTA_X,
+                                            delta_r=DELTA_R,
+                                            r_int=R_INT,
+                                            r_cut=R_CUT,
+                                            r_skin=R_SKIN,
+                                            dt=DT,
+                                            tau=TAU,
+                                            output_file=md_output_file,
+                                            sample_stride=SAMPLE_STRIDE,
+                                            use_pbc=use_pbc,
+                                            use_lj=use_lj)
 
 if __name__ == "__main__":
     main()

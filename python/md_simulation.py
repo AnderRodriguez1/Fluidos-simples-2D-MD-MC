@@ -42,11 +42,15 @@ def run_md_simulation(num_particles, density, temperature, equil_steps, measure_
 
     full_blocks = measure_steps // sample_stride
     remaining_steps = measure_steps % sample_stride
-
+    temperatures = []
     pbar = tqdm.tqdm(total=measure_steps, desc="Midiendo")
     for _ in range(full_blocks):
         md_simulation.run(sample_stride)
         observables.accumulate(system.x, system.y)
+        K = system.total_kinetic_energy()
+        grados_libertad = num_particles - (1 if use_pbc else 0) # Los doses se cancelan
+        T = K / grados_libertad
+        temperatures.append(T)
         pbar.update(sample_stride)
     if remaining_steps > 0:
         md_simulation.run(remaining_steps)
@@ -84,7 +88,8 @@ def run_md_simulation(num_particles, density, temperature, equil_steps, measure_
              g_r=observables.get_g_r(),
              density_profile=observables.get_density(),
              u_int_mean=u_int_mean,
-             u_int_dispersion=u_int_dispersion)
+             u_int_dispersion=u_int_dispersion,
+             temperatures=np.array(temperatures, dtype=float))
 
 
 
