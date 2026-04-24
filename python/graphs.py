@@ -606,7 +606,7 @@ def plot_specific_heat(processed_data):
     plt.legend()
     plt.tight_layout()
 
-    # 2. Grafica: Calor Especifico vs Temperatura
+    # 2. Grafica: Calor Específico vs Temperatura
     plt.figure(figsize=(9, 6))
     
     if processed_data["mc"]:
@@ -658,7 +658,6 @@ def main():
     # plot_md_temperature_evolution(md_cases, thermostat_filter, output_tag)
     # plot_md_speed_and_trajectory(md_cases, output_tag)
     specific_heat_data = load_specific_heat_series(SPECIFIC_HEAT_DIR)
-    print(specific_heat_data)
     processed_specific_heat = calculate_specific_heat(specific_heat_data)
     plot_specific_heat(processed_specific_heat)
 
