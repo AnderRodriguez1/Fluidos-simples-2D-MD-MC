@@ -28,6 +28,20 @@ class Observables {
 
     bool use_pbc; // Indica si usar condiciones de frontera periódicas, se obtiene del sistema
 
+    int tracked_particle_index; // Indice de la partícula a rastrear para ver la distribucion de velocidad
+
+    std::vector<double> tracked_vx_history; // Historial de velocidades x de la partícula rastreada
+    std::vector<double> tracked_vy_history; // Historial de velocidades y de la partícula rastreada
+    std::vector<double> tracked_speed_history; // Historial de velocidades de la partícula rastreada
+
+    bool all_velocities_measured_once; // Indica si se han medido las velocidades de todas las partículas al menos una vez, para poder calcular la distribución de velocidades
+    std::vector<double> all_vx_once;
+    std::vector<double> all_vy_once;
+    std::vector<double> all_speed_once;
+
+    std::vector<double> trajectory_x_history; // Historial de posiciones x de la partícula rastreada para ver la trayectoria
+    std::vector<double> trajectory_y_history;
+
     public:
     // Constructor, se le pasa el sistema, la anchura de la discretización para la densidad, y la anchura del bin para g(r) 
     // (opcional, por defecto 0.1)
@@ -41,12 +55,26 @@ class Observables {
     std::vector<double> get_b_vector() const { return b_vector; } // Getter para b_vector
     int get_num_energy_samples() const { return num_energy_samples; } // Getter del numero de muestras de energia
 
-    void accumulate(const std::vector<double>& x_vector, const std::vector<double>& y_vector); // Acumula usando posiciones 2D
+    void accumulate(const std::vector<double>& x_vector, const std::vector<double>& y_vector, int trajectory_particle_index = -1); // Acumula usando posiciones 2D
     std::vector<double> get_density(); // Devuelve la densidad
     std::vector<double> get_g_r(); // Devuelve la funcion de correlacion de pares g(r)
     std::vector<double> get_x_values(); // Centros de celda para n(x)
     std::vector<double> get_y_values(); // Centros de celda para n(y), aunque para un sistema cuadrado, son iguales a los de x
     std::vector<double> get_r_values(); // Centros de bin para g(r)
+
+    int get_tracked_particle_index() const { return tracked_particle_index; }
+    std::vector<double> get_tracked_vx_history() const { return tracked_vx_history; }
+    std::vector<double> get_tracked_vy_history() const { return tracked_vy_history; }
+    std::vector<double> get_tracked_speed_history() const { return tracked_speed_history; }
+
+    void measure_all_velocities_once();
+    bool get_all_velocities_measured_once() const { return all_velocities_measured_once; }
+    std::vector<double> get_all_vx_once() const { return all_vx_once; }
+    std::vector<double> get_all_vy_once() const { return all_vy_once; }
+    std::vector<double> get_all_speed_once() const { return all_speed_once; }
+
+    std::vector<double> get_trajectory_x_history() const { return trajectory_x_history; }
+    std::vector<double> get_trajectory_y_history() const { return trajectory_y_history; }
 
     double get_mean_potential_energy(); // Energia potencial media
     double get_potential_energy_dispersion(); // Desviacion tipica de la energia potencial

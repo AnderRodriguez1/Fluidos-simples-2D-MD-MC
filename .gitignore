@@ -49,6 +49,9 @@ Thumbs.db
 tempCode*
 
 results/
+results_for_specific_heat/
+Comparison_results/
+*.pdb
 
 *.pyi
 *.typed

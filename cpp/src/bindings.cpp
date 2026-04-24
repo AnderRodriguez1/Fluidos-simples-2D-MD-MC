@@ -133,7 +133,7 @@ PYBIND11_MODULE(mdmc_core, m) {
       .def(py::init<System&, double, double>(), "Constructor de Observables",
            py::arg("system"), py::arg("delta_x"), py::arg("delta_r") = 0.1)
       .def("accumulate", &Observables::accumulate, "Acumula los observables a partir de las posiciones x_vector e y_vector de las partículas en un paso Monte Carlo",
-           py::arg("x_vector"), py::arg("y_vector"))
+           py::arg("x_vector"), py::arg("y_vector"), py::arg("trajectory_particle_index") = -1)
       .def("get_density", &Observables::get_density, "Calcula la densidad por celda M_i -> n(x)")
       .def("get_g_r", &Observables::get_g_r, "Calcula la funcion de correlacion de pares g(r)")
       .def("get_x_values", &Observables::get_x_values, "Centros de celda para la densidad n(x)")
@@ -150,7 +150,19 @@ PYBIND11_MODULE(mdmc_core, m) {
       .def_property_readonly("M_y", &Observables::get_M_y, "Valor de M_y")
       .def_property_readonly("M_g", &Observables::get_M_g, "Valor de M_g")
       .def_property_readonly("num_energy_samples", &Observables::get_num_energy_samples, "Numero de muestras de energia acumuladas")
-      .def_property_readonly("b_vector", &Observables::get_b_vector, "Valor del vector b");
+      .def_property_readonly("b_vector", &Observables::get_b_vector, "Valor del vector b")
+      .def("measure_all_velocities_once", &Observables::measure_all_velocities_once,
+     "Mide una sola vez velocidades de todas las partículas")
+      .def("get_tracked_vx_history", &Observables::get_tracked_vx_history)
+      .def("get_tracked_vy_history", &Observables::get_tracked_vy_history)
+      .def("get_tracked_speed_history", &Observables::get_tracked_speed_history)
+      .def("get_all_vx_once", &Observables::get_all_vx_once)
+      .def("get_all_vy_once", &Observables::get_all_vy_once)
+      .def("get_all_speed_once", &Observables::get_all_speed_once)
+      .def("get_trajectory_x_history", &Observables::get_trajectory_x_history)
+      .def("get_trajectory_y_history", &Observables::get_trajectory_y_history)
+      .def_property_readonly("tracked_particle_index", &Observables::get_tracked_particle_index)
+      .def_property_readonly("all_velocities_measured_once", &Observables::get_all_velocities_measured_once);
 
      
       

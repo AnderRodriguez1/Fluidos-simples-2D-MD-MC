@@ -4,6 +4,9 @@
 #include <vector>
 #include <cmath>
 #include <algorithm>
+#include <random>
+#include <stdexcept>
+
 // Constructor de Observables
 Observables::Observables(System& system, double target_delta_x, double target_delta_r) :
     system(system),
@@ -15,7 +18,8 @@ Observables::Observables(System& system, double target_delta_x, double target_de
     total_energy_sum(0.0),
     total_energy_sq_sum(0.0),
     potential_energy_sq_sum(0.0),
-    num_energy_samples(0) {
+    num_energy_samples(0),
+    all_velocities_measured_once(false) {
         M_x = std::round(L / target_delta_x); // Calcular el número de celdas a partir de L y delta_x
         delta_x = L / M_x; // Recalcular delta_x para que encaje exactamente en L
         M_y = M_x; // Para un sistema cuadrado, el número de celdas en y es igual al de x
@@ -24,11 +28,15 @@ Observables::Observables(System& system, double target_delta_x, double target_de
         g_vector.assign(M_g, 0.0); // Inicializar el vector g con M_g ceros
 
         use_pbc = system.get_use_pbc(); // Obtener la información de si se usan condiciones de frontera periódicas desde el sistema
+
+        std::mt19937 local_rng(std::random_device{}());
+        std::uniform_int_distribution<int> particle_dist(0, system.get_num_particles() - 1);
+        tracked_particle_index = particle_dist(local_rng); // Elegir una partícula aleatoria para rastrear su velocidad y trayectoria
     }
 // Acumula el vector b y el vector g(r) a partir de las posiciones x_vector de las partículas en un paso Monte Carlo. 
 // Se llama después de cada paso Monte Carlo para ir acumulando las observables.
 
-void Observables::accumulate(const std::vector<double>& x_vector, const std::vector<double>& y_vector) {
+void Observables::accumulate(const std::vector<double>& x_vector, const std::vector<double>& y_vector, int trajectory_particle_index) {
     // Acumular b
     const int N = system.get_num_particles();
     for (int i = 0; i < N; i++) {
@@ -73,7 +81,45 @@ void Observables::accumulate(const std::vector<double>& x_vector, const std::vec
     total_energy_sq_sum += total_energy * total_energy;
     num_energy_samples++;
 
+    // Historial temporal de una particula fija
+    const auto& vx_vector = system.get_vx();
+    const auto& vy_vector = system.get_vy();
+    const double vx_i = vx_vector[tracked_particle_index];
+    const double vy_i = vy_vector[tracked_particle_index];
+    tracked_vx_history.push_back(vx_i);
+    tracked_vy_history.push_back(vy_i);
+    tracked_speed_history.push_back(std::sqrt(vx_i * vx_i + vy_i * vy_i));
+
+    if (trajectory_particle_index >= 0) {
+        if (trajectory_particle_index >= N) {
+            throw std::out_of_range("Trajectory particle index is out of range");
+        }
+        trajectory_x_history.push_back(x_vector[trajectory_particle_index]);
+        trajectory_y_history.push_back(y_vector[trajectory_particle_index]);
+    }
+
     num_mc_steps++;
+}
+
+void Observables::measure_all_velocities_once() {
+    if (all_velocities_measured_once){
+        throw std::logic_error("All velocities have already been measured once");
+    }
+
+    const auto& vx_vector = system.get_vx();
+    const auto& vy_vector = system.get_vy();
+    const int N = system.get_num_particles();
+
+    all_vx_once.resize(N);
+    all_vy_once.resize(N);
+    all_speed_once.resize(N);
+    for (int i = 0; i < N; i++) {
+        all_vx_once[i] = vx_vector[i];
+        all_vy_once[i] = vy_vector[i];
+        all_speed_once[i] = std::sqrt(vx_vector[i] * vx_vector[i] + vy_vector[i] * vy_vector[i]);
+    }
+
+    all_velocities_measured_once = true;
 }
 // Devuelve la densidad a partir del vector b acumulado, normalizando por el número de pasos Monte Carlo y el ancho de la celda
 std::vector<double> Observables::get_density() {

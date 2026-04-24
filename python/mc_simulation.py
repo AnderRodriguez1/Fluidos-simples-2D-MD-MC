@@ -73,6 +73,9 @@ def run_mc_simulation(num_particles, density, temperature, equil_steps, measure_
 
     u_int_mean = observables.get_mean_potential_energy() / num_particles
     u_int_dispersion = observables.get_potential_energy_dispersion() / num_particles
+    e_k_mean = observables.get_mean_kinetic_energy() / num_particles
+    total_energy_mean = observables.get_mean_total_energy() / num_particles
+    total_energy_dispersion = observables.get_energy_dispersion() / num_particles
 
     output_path = Path(output_file)
     output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -95,5 +98,8 @@ def run_mc_simulation(num_particles, density, temperature, equil_steps, measure_
              g_r=observables.get_g_r(),
              density_profile=observables.get_density(),
              u_int_mean=u_int_mean,
-             u_int_dispersion=u_int_dispersion)
+             u_int_dispersion=u_int_dispersion,
+             e_k_mean=e_k_mean,
+             total_energy_mean=total_energy_mean,
+             total_energy_dispersion=total_energy_dispersion)
     

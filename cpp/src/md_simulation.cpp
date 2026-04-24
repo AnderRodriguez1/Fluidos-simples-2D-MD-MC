@@ -58,9 +58,9 @@ void MDSimulation::compute_accelerations(){
         }
         
         ax[i] += acceleration_magnitude * dx; // Componente x de la aceleración
-        ay[i] += acceleration_magnitude * dy; // Componente y de la aceleración
+        ay[i] += acceleration_magnitude * dy - 0.05; // Componente y de la aceleración
         ax[j] -= acceleration_magnitude * dx; // Acción y reacción, componente x de la aceleración
-        ay[j] -= acceleration_magnitude * dy; // Acción y reacción, componente y de la aceleración
+        ay[j] -= acceleration_magnitude * dy + 0.05; // Acción y reacción, componente y de la aceleración
     
     }
 }
@@ -81,9 +81,9 @@ void MDSimulation::md_step(){
     
     // Esto era para el termostato, pero no se usa, porque estamos en colectividad microcanónica, asi que se quita el termostato y se
     // repiten las simulaciones :(
-    // double theta;
-    // double lambda;
-    // int delta; // 1 si pbc, 0 si no
+    double theta;
+    double lambda;
+    int delta; // 1 si pbc, 0 si no
 
     int num_particles = system.get_num_particles();
 
@@ -142,14 +142,14 @@ void MDSimulation::md_step(){
         vy[i] = new_vy; // Actualizar la velocidad y de la partícula i
     }
 
-    // delta = use_pbc ? 1 : 0;
-    // theta = system.total_kinetic_energy() / (num_particles - delta);
-    // lambda = sqrt(1 + dt * (system.get_temperature() / theta - 1) / tau);
+    delta = use_pbc ? 1 : 0;
+    theta = system.total_kinetic_energy() / (num_particles - delta);
+    lambda = sqrt(1 + dt * (system.get_temperature() / theta - 1) / tau);
 
-    // for (int i = 0; i < num_particles; i++){
-    //     vx[i] *= lambda; // Escalar la velocidad x de la partícula i
-    //     vy[i] *= lambda; // Escalar la velocidad y de la partícula i
-    // }
+    for (int i = 0; i < num_particles; i++){
+        vx[i] *= lambda; // Escalar la velocidad x de la partícula i
+        vy[i] *= lambda; // Escalar la velocidad y de la partícula i
+    }
 
 }
 

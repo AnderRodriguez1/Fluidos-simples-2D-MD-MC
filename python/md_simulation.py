@@ -5,7 +5,7 @@ from pathlib import Path
 
 def run_md_simulation(num_particles, density, temperature, equil_steps, measure_steps, delta_x, delta_r, 
                       output_file, seed=None, r_int=1.0, r_cut=2.5, r_skin=0.5, dt=0.001, 
-                      tau=0.1, sample_stride=100, use_pbc=False, use_lj=False):
+                      tau=0.1, sample_stride=100, use_pbc=False, use_lj=False, trajectory_particle_index=None):
     """
     Funcion para hacer simulación de dinámica molecular 2D. Guarda un .npz con los resultados.
     """
@@ -19,8 +19,17 @@ def run_md_simulation(num_particles, density, temperature, equil_steps, measure_
     system.initialize_velocities()
 
     md_simulation = mdmc.MDSimulation(system=system, dt=dt, tau=tau, r_skin=r_skin)
-
     observables = mdmc.Observables(system=system, delta_x=delta_x, delta_r=delta_r)
+
+    if trajectory_particle_index is None:
+        # Si no se fija indice, usar la misma particula que Observables ya eligio para el historial de velocidad.
+        track_idx = int(observables.tracked_particle_index)
+    else:
+        track_idx = int(trajectory_particle_index)
+        if track_idx < 0 or track_idx >= num_particles:
+            raise ValueError(
+                f"trajectory_particle_index={track_idx} fuera de rango para N={num_particles}."
+            )
 
     # Fase de equilibrio
     chunks = 1000 if equil_steps >= 1000 else 1
@@ -36,6 +45,8 @@ def run_md_simulation(num_particles, density, temperature, equil_steps, measure_
         pbar.update(remaining_steps)
     pbar.close()
 
+    observables.measure_all_velocities_once()
+
     # Fase de medición
     if sample_stride <= 0:
         raise ValueError("sample_stride debe ser un entero positivo.")
@@ -46,7 +57,7 @@ def run_md_simulation(num_particles, density, temperature, equil_steps, measure_
     pbar = tqdm.tqdm(total=measure_steps, desc="Midiendo")
     for _ in range(full_blocks):
         md_simulation.run(sample_stride)
-        observables.accumulate(system.x, system.y)
+        observables.accumulate(system.x, system.y, track_idx)
         K = system.total_kinetic_energy()
         grados_libertad = num_particles - (1 if use_pbc else 0) # Los doses se cancelan
         T = K / grados_libertad
@@ -54,7 +65,7 @@ def run_md_simulation(num_particles, density, temperature, equil_steps, measure_
         pbar.update(sample_stride)
     if remaining_steps > 0:
         md_simulation.run(remaining_steps)
-        observables.accumulate(system.x, system.y)
+        observables.accumulate(system.x, system.y, track_idx)
         pbar.update(remaining_steps)
     pbar.close()
 
@@ -62,6 +73,7 @@ def run_md_simulation(num_particles, density, temperature, equil_steps, measure_
 
     u_int_mean = observables.get_mean_potential_energy() / num_particles
     u_int_dispersion = observables.get_potential_energy_dispersion() / num_particles
+    e_k_mean = observables.get_mean_kinetic_energy() / num_particles
 
     output_path = Path(output_file)
     output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -89,7 +101,18 @@ def run_md_simulation(num_particles, density, temperature, equil_steps, measure_
              density_profile=observables.get_density(),
              u_int_mean=u_int_mean,
              u_int_dispersion=u_int_dispersion,
-             temperatures=np.array(temperatures, dtype=float))
+             temperatures=np.array(temperatures, dtype=float),
+             tracked_particle_index=observables.tracked_particle_index,
+             tracked_vx_history=np.array(observables.get_tracked_vx_history(), dtype=float),
+             tracked_vy_history=np.array(observables.get_tracked_vy_history(), dtype=float),
+             tracked_speed_history=np.array(observables.get_tracked_speed_history(), dtype=float),
+             all_vx_once=np.array(observables.get_all_vx_once(), dtype=float),
+             all_vy_once=np.array(observables.get_all_vy_once(), dtype=float),
+             all_speed_once=np.array(observables.get_all_speed_once(), dtype=float),
+             trajectory_particle_index=track_idx,
+             trajectory_x=np.array(observables.get_trajectory_x_history(), dtype=float),
+             trajectory_y=np.array(observables.get_trajectory_y_history(), dtype=float),
+             e_k_mean=e_k_mean)
 
 
 
