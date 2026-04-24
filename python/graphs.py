@@ -520,19 +520,19 @@ def load_specific_heat_series(results_dir):
 
             # Energia promedio total: directa si existe; si no, fallback a U + K
             if method == "mc":
-                energy_mean = float(np.array(data["total_energy_mean"]).item() + temperature)
+                energy_mean = float(np.array(data["total_energy_mean"]).item())
                 energy_mean_source = "total_energy_mean"
-                energy_dispersion = float(np.array(data["total_energy_dispersion"]).item())
-                energy_dispersion_source = "total_energy_dispersion"
+                energy_dispersion = float(np.array(data["u_int_dispersion"]).item()) if "u_int_dispersion" in files else np.nan
+                energy_dispersion_source = "u_int_dispersion"
                 potential_energy_mean = np.nan
                 kinetic_energy_mean = np.nan
             elif method == "md":
                 potential_energy_mean = float(np.array(data["u_int_mean"]).item()) if "u_int_mean" in files else None
                 kinetic_energy_mean = float(np.array(data["e_k_mean"]).item()) if "e_k_mean" in files else None
-                energy_mean = potential_energy_mean + kinetic_energy_mean if potential_energy_mean is not None and kinetic_energy_mean is not None else None
-                energy_mean_source = "u_int_mean + e_k_mean"
-                energy_dispersion = np.nan
-                energy_dispersion_source = "N/A (no se midió)"
+                energy_mean = float(np.array(data["e_total_mean"]).item()) if "e_total_mean" in files else None
+                energy_mean_source = "e_mean"
+                energy_dispersion = float(np.array(data["e_total_dispersion"]).item()) if "e_total_dispersion" in files else None
+                energy_dispersion_source = "e_total_dispersion"
 
 
             extracted.append(
@@ -571,10 +571,18 @@ def calculate_specific_heat(extracted_data):
             "cv_fluctuaciones": cv_fluctuaciones,
         })
 
+    if (len(processed_data["mc"]) >= 2):
+        T_mc = [r["temperature"] for r in processed_data["mc"]]
+        E_mc = [r["energy_mean"] for r in processed_data["mc"]]
+        cv_gradient_mc = np.gradient(E_mc, T_mc)
+        for i, row in enumerate(processed_data["mc"]):
+            row["cv_gradient"] = cv_gradient_mc[i]
+
     for row in data_md:
         processed_data["md"].append({
             "temperature": row["temperature"],
-            "energy_mean": row["energy_mean"]
+            "energy_mean": row["energy_mean"],
+            "energy_dispersion": row["energy_dispersion"],
         })
     
     if len(processed_data["md"]) >= 2:
@@ -612,15 +620,16 @@ def plot_specific_heat(processed_data):
     if processed_data["mc"]:
         T_mc = [r["temperature"] for r in processed_data["mc"]]
         Cv_fluct = [r["cv_fluctuaciones"] for r in processed_data["mc"]]
+        cv_grad = [r["cv_gradient"] for r in processed_data["mc"]]
         
         plt.plot(T_mc, Cv_fluct, "o-", color="blue", label="MC (por Dispersión)")
+        plt.plot(T_mc, cv_grad, "o--", color="cyan", label="MC (por Gradiente)")
 
     if processed_data["md"]:
-        # MD solo tiene por diferencias finitas (gradiente) porque no teníamos la dispersion en el npz
         T_md = [r["temperature"] for r in processed_data["md"]]
         if len(T_md) > 1:
             Cv_grad_md = [r.get("cv_gradient", 0) for r in processed_data["md"]]
-            plt.plot(T_md, Cv_grad_md, "s--", color="red", label="MD (por Diferencias Finitas)")
+            plt.plot(T_md, Cv_grad_md, "s--", color="red", label="MD (por Gradiente)")
 
     plt.xlabel("Temperatura $T$")
     plt.ylabel(r"Calor Específico por partícula $C_V / N$")
