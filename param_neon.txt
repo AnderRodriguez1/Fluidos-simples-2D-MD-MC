@@ -1,0 +1,59 @@
+           PARÁMETROS DE CONVERSIÓN PARA EL NEÓN
+
+Este archivo contiene los parámetros del potencial de Lennard-Jones 
+para el gas de Neón (Ne) y los factores para convertir las 
+unidades reducidas de la simulación a unidades del Sistema 
+Internacional (SI).
+
+1. CONSTANTES FUNDAMENTALES
+Constante de Boltzmann (k_B)   = 1.380649e-23 J/K
+Unidad de masa atómica (amu)   = 1.660539e-27 kg
+
+2. PARÁMETROS DEL NEÓN (Lennard-Jones)
+Masa atómica (m)               = 20.18 amu 
+Masa en kg (m_kg)              = 3.3509e-26 kg
+Diámetro de colisión (σ)       = 2.74 Å (2.74e-10 m)
+Profundidad del pozo (ε)       = 35.6 K  (dado como epsilon/k_B)
+Energía epsilon en Julios      = 4.9151e-22 J
+
+3. UNIDADES BASE DERIVADAS (Unidades de Simulación -> Reales)
+En el código asumimos: m = 1, sigma = 1, epsilon = 1, k_B = 1.
+Para convertir un valor reducido (marcado con *) a uno real, 
+se debe multiplicar por su unidad base correspondiente.
+
+El valor resducido es simplemente el valor que obtenemos en la simulación.
+Si obtenemos una energía de 1.5 en nuestra escala de unidades, la energía 
+en unidades del SI es 1.5 veces el factor de conversión pertinente.
+
+* LONGITUD: 
+  Unidad base: sigma = 2.74 Å
+  L_real = L*  x  2.74 [Å]
+
+* TEMPERATURA: 
+  Unidad base: epsilon/k_B = 35.6 K
+  T_real = T*  x  35.6 [K]
+
+* ENERGÍA (por partícula):
+  Unidad base: epsilon/k_B = 35.6 K (suele darse en Kelvins)
+  E_real = E*  x  35.6 [K]
+  (En julios: E_real = E* x 4.9151e-22 [J])
+
+* DENSIDAD (en 2D):
+  Unidad base: 1 / sigma^2 = 1 / (2.74)^2 = 0.1332 Å^-2
+  rho_real = rho*  x  0.1332[átomos/Å^2]
+
+* TIEMPO:
+  Unidad base (tau) = sigma * sqrt(m / epsilon)
+  tau = 2.262e-12 s = 2.262 ps
+  t_real = t*  x  2.262 [picosegundos]
+
+* VELOCIDAD:
+  Unidad base: sigma / tau = 1.211e2 m/s
+  v_real = v*  x  121.1 [m/s]
+
+====================================================================
+Ejemplo:
+Para un paso de integración dt = 0.005 en el código MD,
+el tiempo real avanzado por cada paso es:
+dt_real = 0.005 * 2.262 ps = 0.01131 ps = 11.31 femtosegundos.
+====================================================================
