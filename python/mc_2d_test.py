@@ -3,7 +3,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 def test_system():
-    system = mdmc.System(num_particles=25, density=0.5, temperature=1.0)
+    system = mdmc.System(num_particles=1000, density=0.4, temperature=1.0, use_lj=True, use_pbc=True)
     mcsimulation = mdmc.MCSimulation(system, eta=0.1)
 
     for _ in range(10000):
@@ -18,8 +18,8 @@ def test_system():
     print(f"Minimo de x: {np.min(system.x)}, Maximo de x: {np.max(system.x)}")
     print(f"Minimo de y: {np.min(system.y)}, Maximo de y: {np.max(system.y)}")
 
-    energy = system.total_energy()
-    print(f"Energia total del sistema: {energy:.4f}")
+    potential_energy = system.total_potential_energy() / system.num_particles
+    print(f"Energia potencial total: {potential_energy:.4f}")
 
 if __name__ == "__main__":
     test_system()

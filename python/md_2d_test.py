@@ -51,6 +51,10 @@ def test_system(
         with writer.saving(fig, gif_path, dpi=130):
             for _ in range(chunks):
                 md_simulation.run(steps_per_frame)
+                potential_energy = system.total_potential_energy() / system.num_particles
+                kinetic_energy = system.total_kinetic_energy() / system.num_particles
+                print(f"Energia potencial por partícula: {potential_energy:.4f}")
+                print(f"Energia cinética por partícula: {kinetic_energy:.4f}")
                 scatter.set_offsets(np.column_stack((system.x, system.y)))
                 fig.canvas.draw()
                 writer.grab_frame()

@@ -58,9 +58,9 @@ void MDSimulation::compute_accelerations(){
         }
         
         ax[i] += acceleration_magnitude * dx; // Componente x de la aceleración
-        ay[i] += acceleration_magnitude * dy - 0.05; // Componente y de la aceleración
+        ay[i] += acceleration_magnitude * dy; // Componente y de la aceleración
         ax[j] -= acceleration_magnitude * dx; // Acción y reacción, componente x de la aceleración
-        ay[j] -= acceleration_magnitude * dy + 0.05; // Acción y reacción, componente y de la aceleración
+        ay[j] -= acceleration_magnitude * dy; // Acción y reacción, componente y de la aceleración
     
     }
 }
