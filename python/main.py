@@ -41,20 +41,20 @@ def main():
                         print(f"Simulando para N={num_particles} partículas, PBC={use_pbc}, LJ={use_lj}...")
 
                         # # Simulación monte carlo
-                        # mc_output_file = OUTPUT_DIR / f"mc_simulation_N{num_particles}_rho{density}_T{temperature}_PBC{use_pbc}_LJ{use_lj}_Thermostat_True.npz"
+                        mc_output_file = OUTPUT_DIR / f"mc_simulation_N{num_particles}_rho{density}_T{temperature}_PBC{use_pbc}_LJ{use_lj}_Thermostat_True.npz"
 
-                        # mc_simulation.run_mc_simulation(num_particles=num_particles,
-                        #                             density=density,
-                        #                             temperature=temperature,
-                        #                             equil_steps=EQUIL_STEPS,
-                        #                             measure_steps=MEASURE_STEPS,
-                        #                             delta_x=DELTA_X,
-                        #                             delta_r=DELTA_R,
-                        #                             eta=ETA,
-                        #                             output_file=mc_output_file,
-                        #                             sample_stride=SAMPLE_STRIDE,
-                        #                             use_pbc=use_pbc,
-                        #                             use_lj=use_lj)
+                        mc_simulation.run_mc_simulation(num_particles=num_particles,
+                                                    density=density,
+                                                    temperature=temperature,
+                                                    equil_steps=EQUIL_STEPS,
+                                                    measure_steps=MEASURE_STEPS,
+                                                    delta_x=DELTA_X,
+                                                    delta_r=DELTA_R,
+                                                    eta=ETA,
+                                                    output_file=mc_output_file,
+                                                    sample_stride=SAMPLE_STRIDE,
+                                                    use_pbc=use_pbc,
+                                                    use_lj=use_lj)
                         
                         # Simulación dinámica molecular
                         md_output_file = OUTPUT_DIR / f"md_simulation_N{num_particles}_rho{density}_T{temperature}_PBC{use_pbc}_LJ{use_lj}_Thermostat_True.npz"
