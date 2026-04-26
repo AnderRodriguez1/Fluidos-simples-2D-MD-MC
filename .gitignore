@@ -53,6 +53,7 @@ results_for_specific_heat/
 Comparison_results/
 results_argon/
 results_argon_2/
+results_phase_change_Cv/
 *.pdb
 
 *.pyi

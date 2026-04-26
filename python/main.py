@@ -5,8 +5,8 @@ from pathlib import Path
 # Parámetros
 NUM_PARTICLES = 10**3
 N_LIST = [1000]
-DENSITIES = [0.75]
-TEMPERATURES = [0.5]
+DENSITIES = [0.40]
+TEMPERATURES = [0.01, 0.025]
 EQUIL_STEPS = 10**5
 MEASURE_STEPS = 10**6
 DELTA_X = 0.1
@@ -27,7 +27,7 @@ DT = 0.001
 TAU = 0.01
 
 MAIN_PATH = Path(__file__)
-OUTPUT_DIR = MAIN_PATH.parent.parent / "results_argon_2"
+OUTPUT_DIR = MAIN_PATH.parent.parent / "results_phase_change_Cv"
 
 def main():
     

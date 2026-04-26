@@ -5,7 +5,7 @@ import matplotlib.pyplot as plt
 # ===== RUTAS =====
 REPO_ROOT = Path(__file__).resolve().parent.parent
 RESULTS_DIR = REPO_ROOT / "results"
-SPECIFIC_HEAT_DIR = REPO_ROOT / "results_for_specific_heat"
+SPECIFIC_HEAT_DIR = REPO_ROOT / "results_phase_change_Cv"
 OUT_DIR = RESULTS_DIR / "plots"
 
 
@@ -562,7 +562,7 @@ def calculate_specific_heat(extracted_data):
     for row in data_mc:
         T = row["temperature"]
         dispersion_per_particle =  row["energy_dispersion"]
-        cv_exceso = dispersion_per_particle / T**2
+        cv_exceso = dispersion_per_particle**2 * row["number_particles"] / T**2
         cv_ideal = 1.0 
         cv_fluctuaciones = cv_ideal + cv_exceso
         processed_data["mc"].append({
