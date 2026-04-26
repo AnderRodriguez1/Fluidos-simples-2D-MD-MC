@@ -1,0 +1,68 @@
+% Template:     Presentación LaTeX
+% Documento:    Archivo principal
+% Versión:      2.3.5 (02/12/2025)
+% Codificación: UTF-8
+%
+% Autor: Pablo Pizarro R.
+%        pablo@ppizarror.com
+%
+% Manual template: [https://latex.ppizarror.com/presentacion]
+% Licencia MIT:    [https://opensource.org/licenses/MIT]
+
+% CREACIÓN DEL DOCUMENTO
+\pdfminorversion=7
+\documentclass[
+	spanish, % Idioma: spanish, english, etc.
+	aspectratio=43, % 1610, 169, 149, 54, 43, 32
+	xcolor={dvipsnames,table}
+]{beamer}
+
+% INFORMACIÓN DEL DOCUMENTO
+\def\documenttitle {Simulaciones de dinámica molecular y Monte Carlo}
+\def\documentsubtitle {Simulaciones MD y MC de fluidos simples en 2D}
+\def\documentsubject {Fluidos simples 2D}
+
+\def\documentauthor {Ander Rodríguez y Alejandro Trébol}
+\def\coursename {Curso 2025-2026}
+\def\coursecode {}
+
+\def\universityname {Universidad Autónoma de Madrid}
+\def\universityfaculty {Mecánica Estadística}
+\def\universitydepartment {}
+\def\universitydepartmentimage {img/logoUAM.png}
+\def\universitylocation {Santiago de Chile}
+
+% CONFIGURACIÓN DATOS BEAMER
+\title[\documentsubtitle]{\documenttitle}
+\subtitle{\documentsubject}
+\author[\documentauthor]{
+	\documentauthor
+	\footnotesize \href{}{}
+}
+\institute[]{
+	\includegraphics[height=1.1cm]{\universitydepartmentimage} \\
+	\medskip
+	\universityname \\
+	\universityfaculty \\
+	\universitydepartment
+}
+\date[\today]{\footnotesize{\today}}
+
+% IMPORTACIÓN DEL TEMPLATE
+\input{template}
+
+% INICIO DE LAS PÁGINAS
+\begin{document}
+
+% CONFIGURACIÓN DE PÁGINA Y ENCABEZADOS
+\templatePagecfg
+
+% CONFIGURACIONES FINALES
+\templateFinalcfg
+
+% ======================= INICIO DEL DOCUMENTO =======================
+
+\input{example} % Ejemplo, se puede borrar
+
+% FIN DEL DOCUMENTO
+\end{document}
