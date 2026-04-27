@@ -8,18 +8,21 @@ from matplotlib import animation
 def _setup_system():
     """Función auxiliar para no repetir la inicialización del sistema en ambas funciones."""
     system = mdmc.System(
-        num_particles=500,
+        num_particles=1000,
         density=0.1,
-        temperature=2.0,
+        temperature=8.0,
         r_int=1.0,
         r_cut=3.0,
-        use_pbc=True,  # Ponlo en True si implementaste las PBC
+        use_pbc=False,  # Ponlo en True si implementaste las PBC
         use_lj=True
     )
     system.initialize_particles_random()
     system.initialize_velocities()
     
     md_simulation = mdmc.MDSimulation(system, dt=0.001, tau=0.1, r_skin=0.5)
+    # Termalizar
+    md_simulation.run(100_000)
+
     return system, md_simulation
 
 def simulate_and_show_realtime(fps=30, steps_per_frame=50, chunks=1000):
@@ -116,7 +119,7 @@ if __name__ == "__main__":
     # ¡Elige la función que quieras probar comentando la otra!
     
     # 1. Ver en pantalla en tiempo real:
-    # simulate_and_show_realtime(fps=30, steps_per_frame=50, chunks=500)
+    #simulate_and_show_realtime(fps=30, steps_per_frame=50, chunks=1000)
     
     # 2. Guardar archivo sin mostrar nada:
-    simulate_and_save_gif(gif_path="results/md_simulation_high_temp.gif", fps=30, steps_per_frame=50, chunks=500)
+    simulate_and_save_gif(gif_path="results/md_simulation_high_temp_gravity_0.05.gif", fps=30, steps_per_frame=50, chunks=1000)
