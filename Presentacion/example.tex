@@ -27,8 +27,12 @@
 \section{Introducción y Metodología}
 
 \begin{frame}{Objetivos del Proyecto}
-	% Simulación de fluidos simples en 2D.
-	% Comparación de Dinámica Molecular (MD) y Monte Carlo (MC).
+	\begin{itemize}
+		\item Simular un Fluido Simple
+		\item Demostrar propiedades termodinámicas y la equivalencia entre métodos de simulación
+		\item Obtener resultados teóricos
+		\item Obtener resultados experimentales
+	\end{itemize}
 \end{frame}
 
 \subsection{Dinámica Molecular (MD)}
@@ -36,11 +40,33 @@
 	\begin{itemize}
 		\item \textbf{Cálculo de Fuerzas:} Se obtienen a partir del gradiente del potencial de interacción: $\vec{F}_i = -\nabla_{\vec{r}_i} U$.
 		\item \textbf{Integrador de Verlet:} Resuelve las ecuaciones de Newton discretizando el tiempo. Avanza posiciones y velocidades conservando el espacio de fases.
-		\item \textbf{Termostato de Berendsen:} Mantiene la temperatura (NVT) mediante un rescalado de las velocidades para acoplarlas a un baño térmico:
+		\[
+		\left\{
+		\begin{aligned}
+			\mathbf{r}_{n+1} = \mathbf{r}_n + \delta t \cdot \mathbf{v}_n + \frac{\delta t^2}{2} \cdot \mathbf{a}_n \\
+			\mathbf{v}_{n+1} = \mathbf{v}_n + \frac{\delta t}{2} \cdot (\mathbf{a}_n + \mathbf{a}_{n+1})
+		\end{aligned}
+		\right.
+		\]
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Termostato de Berendsen}
+	\begin{itemize}
+	\item \textbf{Termostato de Berendsen:} Mantiene la temperatura (NVT) mediante un rescalado de las velocidades para acoplarlas a un baño térmico:
 		\begin{equation*}
-			\lambda = \sqrt{1 + \frac{\Delta t}{\tau} \left( \frac{T_0}{T} - 1 \right)}
+			k_B \Theta_{n+1} = \frac{m}{(N-\delta)D} \mathbf{v}_{n+1} \cdot \mathbf{v}_{n+1} \, ; \delta = \begin{cases*}
+				0 \, \text{(Paredes)} \\
+				1 \, \text{(PBC)}
+			\end{cases*}
 		\end{equation*}
-		donde $T_0$ es la temperatura objetivo y $\tau$ la constante de acoplamiento. Conserva la energía siempre que las fuerzas sean suaves (simpléctico)
+		\begin{equation*}
+			\mathbf{v}_{n+1} \rightarrow \lambda \mathbf{v}_{n+1}
+		\end{equation*}
+		\begin{equation*}
+			\lambda = \sqrt{1 + \frac{\delta t}{\tau} \left( \frac{T}{\Theta_{n+1}} - 1 \right)}
+		\end{equation*}
+	\item Hay termostatos mejores: Nosé-Hoover (variable y momentos propios), Langevin (fuerza estocástica), etc.
 	\end{itemize}
 \end{frame}
 
@@ -57,6 +83,44 @@ Genera configuraciones del sistema propiendo cambios en los microestados de form
 		\item \textbf{Paso Monte Carlo}: $N$ intentos de desplazamiento.
 	\end{itemize}
 \end{frame}
+
+\begin{frame}{Condiciones de Contorno Periódicas (PBC)}
+
+	\begin{itemize}
+		\item Facilita simular el \textit{bulk} usando una geometría toroidal
+	\end{itemize}
+	\begin{align*}
+		d' = d - L \cdot \texttt{round}\left(\frac{d}{L}\right)  
+	\end{align*}
+	
+\end{frame}
+
+\begin{frame}{Potenciales}
+	\begin{itemize}
+		\item Potencial puramente repulsivo: $w_{int}(r) = \epsilon \left(\frac{\sigma}{r}\right)^6$
+		\item Potencial Lennard-Jones completo: $w_{int}(r) = \epsilon' \left[ \left(\frac{\sigma}{r}\right)^{12} - \left(\frac{\sigma}{r}\right)^6 \right]$
+	\end{itemize}
+	
+\end{frame}
+
+\begin{frame}{Unidades}
+	\begin{itemize}
+		\item Unidades adimensionales: $k_B \text{, } \epsilon \text{, } \epsilon' \text{, } \sigma \text{, } m = 1$
+		\item Se usan constantes de proporcionalidad para saber la conversión a unidades reales (ej. para el argón $\sigma = 3.4 \text{Å}$, $\epsilon/k_B = 119.8 \text{K}$, etc.).
+	\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Implementación}
+	\begin{itemize}
+		\item C++ para los cálculos numéricos 
+		\item Python para orquestración, análisis y visualización
+		\item Optimización usando listas de Verlet para reducir el peso computacional de $\mathcal{O}(N^2)$ a $\mathcal{O}(N)$
+		\item Estimado $\sim 30-50 \times \text{vs NumPy}$, $\sim 2 \times \text{vs Numba}$
+	\end{itemize}
+	
+\end{frame}
+
 
 % ---------------------------------------------------------------------
 \section{Verificación y Propiedades Fundamentales}
