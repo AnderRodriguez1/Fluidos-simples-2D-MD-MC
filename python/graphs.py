@@ -4,7 +4,7 @@ import matplotlib.pyplot as plt
 
 # ===== RUTAS =====
 REPO_ROOT = Path(__file__).resolve().parent.parent
-RESULTS_DIR = REPO_ROOT / "results"
+RESULTS_DIR = REPO_ROOT / "results_simulation_check"
 SPECIFIC_HEAT_DIR = REPO_ROOT / "results_phase_change_Cv"
 OUT_DIR = RESULTS_DIR / "plots"
 
@@ -644,7 +644,7 @@ def main():
     # - "all": todos los archivos
     # - "true": casos CON termostato (por convenio: nombres CON "Thermostat_True")
     # - "no": casos SIN termostato (por convenio: nombres SIN ese sufijo)
-    THERMOSTAT_FILTER = "all"
+    THERMOSTAT_FILTER = "true"
     thermostat_filter = THERMOSTAT_FILTER
     validate_thermostat_filter(thermostat_filter)
     mc_cases, md_cases, all_cases, output_tag = discover_cases(thermostat_filter)
@@ -661,14 +661,14 @@ def main():
     # report_energy_validation(all_cases)
     # plot_energy_convergence(all_cases, output_tag)
     # plot_energy_fluctuations(all_cases, output_tag)
-    # plot_gr_method_comparison(mc_cases, md_cases, all_cases, output_tag)
-    # plot_gr_potential_comparison(md_cases, all_cases, output_tag)
+    plot_gr_method_comparison(mc_cases, md_cases, all_cases, output_tag)
+    plot_gr_potential_comparison(md_cases, all_cases, output_tag)
     # plot_energy_integral_vs_n(all_cases, output_tag)
     # plot_md_temperature_evolution(md_cases, thermostat_filter, output_tag)
     # plot_md_speed_and_trajectory(md_cases, output_tag)
-    specific_heat_data = load_specific_heat_series(SPECIFIC_HEAT_DIR)
-    processed_specific_heat = calculate_specific_heat(specific_heat_data)
-    plot_specific_heat(processed_specific_heat)
+    # specific_heat_data = load_specific_heat_series(SPECIFIC_HEAT_DIR)
+    # processed_specific_heat = calculate_specific_heat(specific_heat_data)
+    # plot_specific_heat(processed_specific_heat)
 
     print(f"\n¡Análisis completado! Revisa la carpeta {OUT_DIR} para ver los resultados.")
     

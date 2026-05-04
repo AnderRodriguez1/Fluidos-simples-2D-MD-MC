@@ -48,13 +48,22 @@ Thumbs.db
 *.tmp
 tempCode*
 
-results/
-results_for_specific_heat/
-Comparison_results/
-results_argon/
-results_argon_2/
-results_phase_change_Cv/
+results*/
 *.pdb
 
 *.pyi
 *.typed
+
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.nav
+*.snm
+*.synctex.gz
+*.tframeh
+*.tframelc
+*.toc
+*.vrb

@@ -5,8 +5,8 @@ from pathlib import Path
 # Parámetros
 NUM_PARTICLES = 10**3
 N_LIST = [1000]
-DENSITIES = [0.40]
-TEMPERATURES = [0.01, 0.025]
+DENSITIES = [0.4]
+TEMPERATURES = [1.0]
 EQUIL_STEPS = 10**5
 MEASURE_STEPS = 10**6
 DELTA_X = 0.1
@@ -17,7 +17,9 @@ USE_PBC = False # Condiciones de contorno periodicas
 USE_LJ = False # Usar potencial de Lennard-Jones en la dinámica molecular
 TRAJECTORY_PARTICLE_INDEX = None # Índice de la partícula a rastrear en la dinámica molecular (None para elegir aleatoriamente)
 
-BOOL_OPTIONS = [True]
+BOOL_OPTIONS = [True, False]
+TRUE_OPTION = [True]
+FALSE_OPTION = [False]
 
 # Para dinamica molecular
 R_INT = 1.0
@@ -27,7 +29,7 @@ DT = 0.001
 TAU = 0.01
 
 MAIN_PATH = Path(__file__)
-OUTPUT_DIR = MAIN_PATH.parent.parent / "results_phase_change_Cv"
+OUTPUT_DIR = MAIN_PATH.parent.parent / "results_simulation_check"
 
 def main():
     
@@ -36,8 +38,8 @@ def main():
         for density in DENSITIES:
             print(f"Simulando para densidad={density}...")
             for num_particles in N_LIST:
-                for use_pbc in BOOL_OPTIONS:
-                    for use_lj in BOOL_OPTIONS:
+                for use_pbc in TRUE_OPTION:
+                    for use_lj in TRUE_OPTION:
                         print(f"Simulando para N={num_particles} partículas, PBC={use_pbc}, LJ={use_lj}...")
 
                         # # Simulación monte carlo

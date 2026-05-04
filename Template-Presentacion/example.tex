@@ -21,8 +21,82 @@
 \end{frame}
 
 % Organiza el documento en secciones, útiles para la tabla de contenidos
-\section{Primera sección}
+\section{Objetivos}
 
+\begin{frame}{Objetivos}
+	\begin{itemize}
+		\item Simular un fluido simple
+		\item Demostrar propiedades termodinámicas
+		\item Obtener resultados teóricos
+		\item Obtener resultados experimentales
+	\end{itemize}
+\end{frame}
+
+\section{Métodos}
+
+\begin{frame}{Métodos Numéricos}
+	\begin{itemize}
+		\item Dinámica Molecular (MD):
+		\begin{itemize}
+			\item Integración de las ecuaciones de movimiento (Velocity-Verlet)
+			\item Permite estudiar evolución temporal y difusión
+		\end{itemize}
+		\vspace{0.5cm}
+		\item Monte Carlo (MC):
+		\begin{itemize}
+			\item Muestreo de configuraciones aleatorias (Algoritmo de Metrópolis)
+			\item Bueno para calcular propiedades en el equilibrio
+		\end{itemize}
+	\end{itemize}
+	
+\end{frame}
+
+\begin{frame}{Velocity-Verlet}
+	\[
+	\left\{
+	\begin{aligned}
+		\mathbf{r}_{n+1} = \mathbf{r}_n + \delta t \cdot \mathbf{v}_n + \frac{\delta t^2}{2} \cdot \mathbf{a}_n \\
+		\mathbf{v}_{n+1} = \mathbf{v}_n + \frac{\delta t}{2} \cdot (\mathbf{a}_n + \mathbf{a}_{n+1})
+	\end{aligned}
+	\right.
+	\]
+	\begin{itemize}
+		\item Sencillo de implementar
+		\item Simpléctico si las fuerzas son \enquote{suaves}
+		\item Listas de Verlet
+	\end{itemize}
+
+\end{frame}
+\begin{frame}{Monte Carlo}
+	\begin{itemize}
+		\item Se propone una posición nueva
+		\item Si la energía baja, se acepta
+		\item Si la energía sube, se acepta con probabilidad $e^{-\beta \Delta E}$
+	\end{itemize}
+	
+\end{frame}
+
+\begin{frame}{Termostato de Berendsen}
+	
+	
+	\begin{align*}
+    k_B \Theta_{n+1} &= \frac{m}{(N-\delta)D} \mathbf{v}_{n+1}\cdot \mathbf{v}_{n+1} \,; \quad
+    \delta = \begin{cases} 
+        0 & \text{(Paredes)} \\
+        1 & \text{(PBC)}
+    \end{cases} \\
+    \mathbf{v}_{n+1} &\rightarrow \lambda \mathbf{v}_{n+1} \, ; \lambda = \sqrt{1 + \frac{\delta t}{\tau}\left(\frac{T}{\Theta_{n+1}} - 1\right)}
+\end{align*}
+
+\begin{itemize}
+	\item Hay mejores termostatos:
+	\begin{itemize}
+		\item Nosé-Hoover: variable propia, momento propio
+		\item Langevin: fuerza aleatoria
+	\end{itemize}
+\end{itemize}
+	
+\end{frame}
 \subsection{Ejemplo de sub-sección}
 
 %---------------------------------------------------------------------
