@@ -37,41 +37,46 @@
 
 \subsection{Dinámica Molecular (MD)}
 \begin{frame}{Fundamentos de Dinámica Molecular}
+	La dinámica molecular es un método de simulación que resuelve las ecuaciones de movimiento de un sistema de partículas para estudiar su evolución temporal. Se basa en los siguientes principios:
 	\begin{itemize}
-		\item \textbf{Cálculo de Fuerzas:} Se obtienen a partir del gradiente del potencial de interacción: $\vec{F}_i = -\nabla_{\vec{r}_i} U$.
+		\item \textbf{Fuerzas:} Se obtienen a partir del gradiente del potencial de interacción:
+		\insertgathered[]{\vec{F}_i = -\nabla_{\vec{r}_i} U}.
 		\item \textbf{Integrador de Verlet:} Resuelve las ecuaciones de Newton discretizando el tiempo. Avanza posiciones y velocidades conservando el espacio de fases.
-		\[
-		\left\{
-		\begin{aligned}
-			\mathbf{r}_{n+1} = \mathbf{r}_n + \delta t \cdot \mathbf{v}_n + \frac{\delta t^2}{2} \cdot \mathbf{a}_n \\
+		\insertgathered[]{\begin{aligned}
+			\begin{cases*}
+				\mathbf{r}_{n+1} = \mathbf{r}_n + \delta t \cdot \mathbf{v}_n + \frac{\delta t^2}{2} \cdot \mathbf{a}_n \\
 			\mathbf{v}_{n+1} = \mathbf{v}_n + \frac{\delta t}{2} \cdot (\mathbf{a}_n + \mathbf{a}_{n+1})
-		\end{aligned}
-		\right.
-		\]
+			\end{cases*}
+		\end{aligned}}
 	\end{itemize}
 \end{frame}
 
-\begin{frame}{Termostato de Berendsen}
+\begin{frame}{Fundamentos de Dinámica Molecular (MD)}
 	\begin{itemize}
 	\item \textbf{Termostato de Berendsen:} Mantiene la temperatura (NVT) mediante un rescalado de las velocidades para acoplarlas a un baño térmico:
-		\begin{equation*}
-			k_B \Theta_{n+1} = \frac{m}{(N-\delta)D} \mathbf{v}_{n+1} \cdot \mathbf{v}_{n+1} \, ; \delta = \begin{cases*}
-				0 \, \text{(Paredes)} \\
-				1 \, \text{(PBC)}
+		\insertgathered[]{
+			k_B \Theta_{n+1} = \frac{m}{(N-\delta)D} \mathbf{v}_{n+1} \cdot \mathbf{v}_{n+1} \ \ , ; \delta = \begin{cases*}
+				0 \ \  \text{(Paredes)} \\
+				1 \ \ \text{(PBC)}
 			\end{cases*}
-		\end{equation*}
-		\begin{equation*}
-			\mathbf{v}_{n+1} \rightarrow \lambda \mathbf{v}_{n+1}
-		\end{equation*}
-		\begin{equation*}
+		}
+		\vspace{0.2cm}
+		\insertgathered[]{
+			\mathbf{v}_{n+1} \rightarrow \lambda \mathbf{v}_{n+1}; \ \ 
 			\lambda = \sqrt{1 + \frac{\delta t}{\tau} \left( \frac{T}{\Theta_{n+1}} - 1 \right)}
-		\end{equation*}
-	\item Hay termostatos mejores: Nosé-Hoover (variable y momentos propios), Langevin (fuerza estocástica), etc.
+		}
 	\end{itemize}
+	\begin{block}{Alternativas al termostato de Berendsen}
+		Existen termostatos mejores como el de Nosé-Hoover (variable y momentos propios) o el de Langevin (fuerza estocástica).
+	\end{block}
+	
+	
 \end{frame}
 
 \subsection{Método de Monte Carlo (MC)}
 \begin{frame}{Método de Monte Carlo}
+	\textbf{Algoritmo de Aceptación-Rechazo}\\
+\vspace{0.5cm}
 Genera configuraciones del sistema propiendo cambios en los microestados de forma aleatoria:
 	\begin{itemize}
 		\item \textbf{Movimientos Aleatorios:} Se propone un desplazamiento $\Delta \vec{r}$ al azar para una de las partículas.
@@ -79,7 +84,6 @@ Genera configuraciones del sistema propiendo cambios en los microestados de form
 		\begin{equation*}
 			P_{acc} = e^{-\beta \Delta E}.
 		\end{equation*}
-		Donde $\beta = 1/k_B T$. 
 		\item \textbf{Paso Monte Carlo}: $N$ intentos de desplazamiento.
 	\end{itemize}
 \end{frame}
