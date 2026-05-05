@@ -4,7 +4,7 @@ import matplotlib.pyplot as plt
 
 # ===== RUTAS =====
 REPO_ROOT = Path(__file__).resolve().parent.parent
-RESULTS_DIR = REPO_ROOT / "results_simulation_check"
+RESULTS_DIR = REPO_ROOT / "results_comparison_repulsive_LJ"
 SPECIFIC_HEAT_DIR = REPO_ROOT / "results_phase_change_Cv"
 OUT_DIR = RESULTS_DIR / "plots"
 
@@ -55,6 +55,20 @@ def _thermostat_tag(thermostat_filter):
     if thermostat_filter == "all":
         return ""
     return f"_thermostat_{thermostat_filter}"
+
+
+def _format_density_for_filename(rho):
+    rho_str = f"{float(rho):.6g}"
+    return rho_str.replace("-", "m").replace(".", "p")
+
+
+def _density_tag_from_cases(cases):
+    if not cases:
+        return ""
+    rhos = sorted({float(c["rho"]) for c in cases})
+    if len(rhos) == 1:
+        return f"_rho{_format_density_for_filename(rhos[0])}"
+    return "_rhoMixed"
 
 def load_case(path: Path):
     if not path.exists():
@@ -173,7 +187,7 @@ def plot_speed_histogram(out_path, speed, bins, title, temperature_target):
     plt.grid(alpha=0.3)
     plt.legend()
     plt.tight_layout()
-    plt.savefig(out_path, dpi=160)
+    plt.savefig(out_path, dpi=300)
     return True
 
 
@@ -199,7 +213,7 @@ def plot_trajectory(out_path, case):
     plt.axis("equal")
     plt.legend()
     plt.tight_layout()
-    plt.savefig(out_path, dpi=160)
+    plt.savefig(out_path, dpi=300)
     return True
 
 def compute_energy_from_gr(r, g_r, density, use_lj=False):
@@ -273,6 +287,7 @@ def plot_energy_convergence(all_cases, output_tag):
     methods = ["md", "mc"]
     pbcs = [True, False]
     ljs = [True, False]
+    rho_tag = _density_tag_from_cases(all_cases)
 
     for lj in ljs:
         plt.figure(figsize=(10, 6))
@@ -300,13 +315,14 @@ def plot_energy_convergence(all_cases, output_tag):
         plt.grid(alpha=0.3)
         plt.legend(loc="best")
         plt.tight_layout()
-        plt.savefig(OUT_DIR / f"1_convergencia_energia_{'LJ' if lj else 'Rep'}{output_tag}.png", dpi=160)
+        plt.savefig(OUT_DIR / f"1_convergencia_energia_{'LJ' if lj else 'Rep'}{rho_tag}{output_tag}.png", dpi=300)
 
 
 def plot_energy_fluctuations(all_cases, output_tag):
     methods = ["md", "mc"]
     pbcs = [True, False]
     ljs = [True, False]
+    rho_tag = _density_tag_from_cases(all_cases)
 
     plt.figure(figsize=(10, 6))
     for method in methods:
@@ -333,13 +349,14 @@ def plot_energy_fluctuations(all_cases, output_tag):
     plt.grid(alpha=0.3)
     plt.legend(loc="best")
     plt.tight_layout()
-    plt.savefig(OUT_DIR / f"2_fluctuaciones_energia{output_tag}.png", dpi=160)
+    plt.savefig(OUT_DIR / f"2_fluctuaciones_energia{rho_tag}{output_tag}.png", dpi=300)
 
 
 def plot_gr_method_comparison(mc_cases, md_cases, all_cases, output_tag):
     pbcs = [True, False]
     ljs = [True, False]
     target_N = max(c["N"] for c in all_cases)
+    rho_tag = _density_tag_from_cases(all_cases)
 
     for pbc in pbcs:
         for lj in ljs:
@@ -359,12 +376,13 @@ def plot_gr_method_comparison(mc_cases, md_cases, all_cases, output_tag):
                 plt.grid(alpha=0.3)
                 plt.legend()
                 plt.tight_layout()
-                plt.savefig(OUT_DIR / f"3_gr_MC_MD_PBC{pbc}_LJ{lj}{output_tag}.png", dpi=160)
+                plt.savefig(OUT_DIR / f"3_gr_MC_MD_PBC{pbc}_LJ{lj}{rho_tag}{output_tag}.png", dpi=300)
 
 
 def plot_gr_potential_comparison(md_cases, all_cases, output_tag):
     pbcs = [True, False]
     target_N = max(c["N"] for c in all_cases)
+    rho_tag = _density_tag_from_cases(all_cases)
 
     for pbc in pbcs:
         md_lj = next((c for c in md_cases if c["N"] == target_N and c["pbc"] == pbc and c["use_lj"]), None)
@@ -382,13 +400,14 @@ def plot_gr_potential_comparison(md_cases, all_cases, output_tag):
             plt.grid(alpha=0.3)
             plt.legend()
             plt.tight_layout()
-            plt.savefig(OUT_DIR / f"4_gr_Atraccion_MD_PBC{pbc}{output_tag}.png", dpi=160)
+            plt.savefig(OUT_DIR / f"4_gr_Atraccion_MD_PBC{pbc}{rho_tag}{output_tag}.png", dpi=300)
 
 
 def plot_energy_integral_vs_n(all_cases, output_tag):
     methods = ["md", "mc"]
     pbcs = [True, False]
     ljs = [True, False]
+    rho_tag = _density_tag_from_cases(all_cases)
 
     for lj in ljs:
         plt.figure(figsize=(10, 6))
@@ -416,7 +435,7 @@ def plot_energy_integral_vs_n(all_cases, output_tag):
         plt.grid(alpha=0.3)
         plt.legend(loc="best")
         plt.tight_layout()
-        plt.savefig(OUT_DIR / f"5_integral_gr_vs_N_{'LJ' if lj else 'Rep'}{output_tag}.png", dpi=160)
+        plt.savefig(OUT_DIR / f"5_integral_gr_vs_N_{'LJ' if lj else 'Rep'}{rho_tag}{output_tag}.png", dpi=300)
 
 
 def plot_md_temperature_evolution(md_cases, thermostat_filter, output_tag):
@@ -427,6 +446,7 @@ def plot_md_temperature_evolution(md_cases, thermostat_filter, output_tag):
     pbcs = [True, False]
     ljs = [True, False]
     md_cases_no_thermostat = [c for c in md_cases if c.get("thermostat") is not True]
+    rho_tag = _density_tag_from_cases(md_cases_no_thermostat)
 
     for pbc in pbcs:
         for lj in ljs:
@@ -445,15 +465,18 @@ def plot_md_temperature_evolution(md_cases, thermostat_filter, output_tag):
                 plt.ylabel("Temperatura Instantánea $T$")
                 plt.title(f"Evolución de la Temperatura en MD ({title_pbc} | {pot_title})")
                 plt.grid(alpha=0.3)
-                plt.legend(bbox_to_anchor=(1.02, 1), loc="upper left", frameon=False)
+                plt.legend(loc="best", frameon=True)
                 plt.tight_layout()
-                plt.savefig(OUT_DIR / f"6_T_evolucion_MD_PBC{pbc}_LJ{lj}{output_tag}.png", dpi=160)
+                plt.savefig(OUT_DIR / f"6_T_evolucion_MD_PBC{pbc}_LJ{lj}{rho_tag}{output_tag}.png", dpi=300)
 
 
 def plot_md_speed_and_trajectory(md_cases, output_tag):
     velocity_bins = 60
     for case in md_cases:
-        suffix = f"N{case['N']}_PBC{case['pbc']}_LJ{case['use_lj']}"
+        suffix = (
+            f"N{case['N']}_rho{_format_density_for_filename(case['rho'])}"
+            f"_PBC{case['pbc']}_LJ{case['use_lj']}"
+        )
 
         all_speed = case.get("all_speed_once")
         if all_speed is not None and all_speed.size > 0:
@@ -637,14 +660,14 @@ def plot_specific_heat(processed_data):
     plt.grid(alpha=0.3)
     plt.legend()
     plt.tight_layout()
-    plt.savefig(OUT_DIR / "specific_heat_cv_vs_T.png", dpi=160)
+    plt.savefig(OUT_DIR / "specific_heat_cv_vs_T.png", dpi=300)
 
 def main():
     # Filtro de termostato para las graficas:
     # - "all": todos los archivos
     # - "true": casos CON termostato (por convenio: nombres CON "Thermostat_True")
     # - "no": casos SIN termostato (por convenio: nombres SIN ese sufijo)
-    THERMOSTAT_FILTER = "true"
+    THERMOSTAT_FILTER = "all"
     thermostat_filter = THERMOSTAT_FILTER
     validate_thermostat_filter(thermostat_filter)
     mc_cases, md_cases, all_cases, output_tag = discover_cases(thermostat_filter)
@@ -658,14 +681,14 @@ def main():
         f"MC casos: {len(mc_cases)} | MD casos: {len(md_cases)}"
     )
 
-    # report_energy_validation(all_cases)
-    # plot_energy_convergence(all_cases, output_tag)
-    # plot_energy_fluctuations(all_cases, output_tag)
+    report_energy_validation(all_cases)
+    plot_energy_convergence(all_cases, output_tag)
+    plot_energy_fluctuations(all_cases, output_tag)
     plot_gr_method_comparison(mc_cases, md_cases, all_cases, output_tag)
     plot_gr_potential_comparison(md_cases, all_cases, output_tag)
-    # plot_energy_integral_vs_n(all_cases, output_tag)
-    # plot_md_temperature_evolution(md_cases, thermostat_filter, output_tag)
-    # plot_md_speed_and_trajectory(md_cases, output_tag)
+    plot_energy_integral_vs_n(all_cases, output_tag)
+    plot_md_temperature_evolution(md_cases, thermostat_filter, output_tag)
+    plot_md_speed_and_trajectory(md_cases, output_tag)
     # specific_heat_data = load_specific_heat_series(SPECIFIC_HEAT_DIR)
     # processed_specific_heat = calculate_specific_heat(specific_heat_data)
     # plot_specific_heat(processed_specific_heat)

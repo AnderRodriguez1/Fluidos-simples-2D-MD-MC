@@ -125,23 +125,50 @@ Genera configuraciones del sistema propiendo cambios en los microestados de form
 % ---------------------------------------------------------------------
 \section{Verificación y Propiedades Fundamentales}
 
+\begin{frame}{Distribución Maxwell-Boltzmann}
+	
+\end{frame}
+
+
 \begin{frame}{Conservación de la Energía (MD)}
 	% Constancia de E_total vs. variaciones de E_kin y E_pot.
 \end{frame}
 
 \begin{frame}{Distribución de Velocidades de Maxwell-Boltzmann}
-	% Comparación del histograma de velocidades calculado y la campana teórica de M-B.
+	%figura doble
+
+	\begin{columns}
+		\column{.4\textwidth}
+		\insertimage{img/7_velocidad_all_once_N1000_rho0p4_PBCTrue_LJTrue.png}{width=\textwidth}{Histograma de velocidades.}
+		
+		\column{.4\textwidth}
+		\insertimage{img/8_velocidad_tracked_N1000_rho0p4_PBCTrue_LJTrue.png}{width=\textwidth}{Distribución acumulada de velocidades.}
+	\end{columns}
+
 \end{frame}
 
-\begin{frame}{Ergodicidad y Trayectoria Markoviana}
-	% Validación de la floración adecuada del espacio de fases (tiempo de correlación para MC, etc.).
+\begin{frame}{Autodifusión}
+	\centering
+	\includegraphics[width=0.8\textwidth]{img/9_trayectoria_N1000_PBCFalse_LJTrue_thermostat_true.png}
+\end{frame}
+
+\begin{frame}{Simulación con gravedad}
+	
 \end{frame}
 
 % ---------------------------------------------------------------------
 \section{Exploración del Espacio de Parámetros}
 
 \begin{frame}{Condiciones de Contorno: PBC vs. Sin PBC}
-	% Por qué son necesarias las Periodic Boundary Conditions para simular un bulto.
+	
+	\begin{columns}
+		\column{.4\textwidth}
+		\insertimage{img/6_T_evolucion_MD_PBCFalse_LJTrue_rho0p8.png}{width=\textwidth}{Evolución de la temperatura sin PBC.}
+		
+		\column{.4\textwidth}
+		\insertimage{img/6_T_evolucion_MD_PBCTrue_LJTrue_rho0p8.png}{width=\textwidth}{Evolución de la temperatura con PBC.}
+	\end{columns}
+
 \end{frame}
 
 \begin{frame}{Control de Temperatura: Termostato vs. Sin Termostato}
@@ -149,19 +176,13 @@ Genera configuraciones del sistema propiendo cambios en los microestados de form
 \end{frame}
 
 \begin{frame}{Potencial: Lennard-Jones Completo vs. Sólo Repulsivo}
-	% Impacto de la rama atractiva del LJ, frente a potenciales puramente repulsivos (WCA).
-\end{frame}
+	\begin{itemize}
+		\item $T^* = 0.4$, $\rho^* = 0.3$
+	\end{itemize}
 
-\begin{frame}{Efecto de un Campo Externo: Gravedad}
-	% Efecto de introducir una fuerza f_{ext} = mg y visualización de la decantación de las partículas.
-	% (Espacio sugerido para alguna de las animaciones _gravity)
-\end{frame}
+	\centering
+	\includegraphics[width=0.8\textwidth]{img/4_gr_Atraccion_MD_PBCTrue_rho0p3.png}
 
-\begin{frame}{Animación Dinámica Molecular a Alta Temperatura}
-	A continuación vemos la animación del comportamiento a alta temperatura generada a partir de los resultados de la simulación.
-	
-	% Se utiliza 15 fps y se reproducen los fotogramas del 0 al 124.
-	\insertanimatedimage[\label{img:md_high_temp}]{animaciones/mdsimulationhightemp/frame}{width=5cm}{15}{124}{Simulación MD Alta Temperatura}
 \end{frame}
 
 \begin{frame}{Definición de Parámetros de Simulación Base}
