@@ -71,7 +71,7 @@ def main():
     q_array = np.linspace(0.1, 20.0, 200)  # Ajustar según el rango de interés
     
     # Calcular S(q) para ambas simulaciones
-    density = 0.739  # Densidad usada en las simulaciones
+    density = 0.75  # Densidad usada en las simulaciones
     S_q_md = compute_Sq_2d(q_array, r_md, g_r_md, density)
     S_q_mc = compute_Sq_2d(q_array, r_mc, g_r_mc, density)
     
