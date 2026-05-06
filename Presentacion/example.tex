@@ -23,16 +23,28 @@
 % =====================================================================
 % ESTRUCTURA DE LA PRESENTACIÓN
 % =====================================================================
+\section{Proyecto}
 
-\section{Introducción y Metodología}
-
-\begin{frame}{Objetivos del Proyecto}
+\begin{frame}{Proyecto}
+	\textbf{Objetivos}
 	\begin{itemize}
 		\item Desarrollar un motor de simulacion dual para fluidos simples en 2D.
 		\item Validar la consistencia física del modelo verificando sus propiedades fundamentales.
 		\item Explorar el impacto de distintos parámetros de simulación.
 		\item Caracterizar un sistema real (Argón bidimensional) y contrastar los resultados con datos experimentales.
 	\end{itemize}
+	\textbf{Implementación}
+	\begin{itemize}
+		\item C++ para los cálculos numéricos 
+		\item Python para orquestración, análisis y visualización
+		\item Optimización usando listas de Verlet para reducir el peso computacional de $\mathcal{O}(N^2)$ a $\mathcal{O}(N)$
+		\item Estimado $\sim 30-50 \times \text{vs NumPy}$, $\sim 2 \times \text{vs Numba}$
+	\end{itemize}
+\end{frame}
+
+\section{Introducción y Metodología}
+\begin{frame}{Contenidos}
+	\tableofcontentscurrent
 \end{frame}
 
 \subsection{Dinámica Molecular (MD)}
@@ -67,7 +79,7 @@
 		}
 	\end{itemize}
 	\begin{block}{Alternativas al termostato de Berendsen}
-		Existen termostatos mejores como el de Nosé-Hoover (variable y momentos propios) o el de Langevin (fuerza estocástica).
+		Existen termostatos más precisos como el de Nosé-Hoover (variable y momentos propios) o el de Langevin (fuerza estocástica).
 	\end{block}
 	
 	
@@ -76,7 +88,7 @@
 \subsection{Método de Monte Carlo (MC)}
 \begin{frame}{Método de Monte Carlo}
 	\textbf{Algoritmo de Aceptación-Rechazo}\\
-\vspace{0.5cm}
+	\vspace{0.3cm}
 Genera configuraciones del sistema propiendo cambios en los microestados de forma aleatoria:
 	\begin{itemize}
 		\item \textbf{Movimientos Aleatorios:} Se propone un desplazamiento $\Delta \vec{r}$ al azar para una de las partículas.
@@ -86,74 +98,134 @@ Genera configuraciones del sistema propiendo cambios en los microestados de form
 		\end{equation*}
 		\item \textbf{Paso Monte Carlo}: $N$ intentos de desplazamiento.
 	\end{itemize}
+	\begin{block}{}
+		La energía se calcula sumando el potencial a pares dentro del radio de corte $r_c$:
+		\insertequation{U = \sum_{i<j}^{N} w_{int}(r_{ij})}.
+	\end{block}
 \end{frame}
 
-\begin{frame}{Condiciones de Contorno Periódicas (PBC)}
-
-	\begin{itemize}
-		\item Facilita simular el \textit{bulk} usando una geometría toroidal
-	\end{itemize}
-	\begin{align*}
-		d' = d - L \cdot \texttt{round}\left(\frac{d}{L}\right)  
-	\end{align*}
+\subsection{Parámetros Generales}
+\begin{frame}[fragile]{Condiciones de Contorno}
 	
+		
+		\textbf{Paredes Rígidas}\\
+		\vspace{0.2cm}
+		Recinto cerrado con paredes rígidas en $x=0$ y $x=L$ (simétricamente en $y$). 		
+		\vspace{0.2cm}
+		\begin{itemize}
+			\item Al chocar contra los límites de la caja, las partículas se reflejan invirtiendo su velocidad.
+			\item Generan fuertes efectos de borde, alterando la homogeneidad del fluido cerca de la pared.
+		\end{itemize}
+		
+% IMPORTANTE: El \begin pegado al margen izquierdo
+\begin{sourcecode}{cpp}{Condiciones de Contorno Rígidas.}
+if (new_x < 0.0) {
+    new_x = -new_x; // Reflejo en 0
+    vx[i] = -vx[i]; // Inversión de v_x
+} 
+else if (new_x > side_length) {
+    new_x = 2.0*side_length - new_x; 
+    vx[i] = -vx[i]; 
+}
+\end{sourcecode}
+		
 \end{frame}
 
-\begin{frame}{Potenciales}
+\begin{frame}[fragile]{Condiciones de Contorno}
+	\textbf{Periodic Boundary Conditions (PBCs)}
+	\vspace{0.2cm}
 	\begin{itemize}
-		\item Potencial puramente repulsivo: $w_{int}(r) = \epsilon \left(\frac{\sigma}{r}\right)^6$
-		\item Potencial Lennard-Jones completo: $w_{int}(r) = \epsilon' \left[ \left(\frac{\sigma}{r}\right)^{12} - \left(\frac{\sigma}{r}\right)^6 \right]$
+		\item Evitan efectos de borde al simular un sistema finito.
+		\item Las partículas que salen por un lado reingresan por el opuesto.
 	\end{itemize}
-	
+	Facilita simular el \textit{bulk} usando geometría toroidal
+	\insertgathered[]{
+		d'=d-L\cdot\texttt{round}\left(\frac{d}{L}\right)
+	}
+\begin{sourcecode}{cpp}{Implementación de PBCs en C++.}
+dx = x[particle_index] - x[i];
+dy = y[particle_index] - y[i];
+
+if (use_pbc) {
+    dx -= side_length * std::round(dx / side_length);
+    dy -= side_length * std::round(dy / side_length);
+}
+\end{sourcecode}
 \end{frame}
 
-\begin{frame}{Unidades}
-	\begin{itemize}
-		\item Unidades adimensionales: $k_B \text{, } \epsilon \text{, } \epsilon' \text{, } \sigma \text{, } m = 1$
-		\item Se usan constantes de proporcionalidad para saber la conversión a unidades reales (ej. para el argón $\sigma = 3.4 \text{Å}$, $\epsilon/k_B = 119.8 \text{K}$, etc.).
-	\end{itemize}
 
+%---------------------------------------------------------------------
+
+% Configura el tabularframe (opcional)
+\tabularframecfg{0.05}{0.7}{0.4}{0.6} % Tamaño header, contenido, col. izq., col. der.
+\tabularframecfgalign{false}{true} % Centrado columna izquierda, derecha
+\tabularframecfgfontsize{\normalsize}{\normalsize} % Tamaño fuente izquierda, derecha
+\tabularframebartextcfg{\normalsize}{true} % Tamaño, centrado
+
+\begin{frame}{Parámetros Generales}
+	\begin{tabularframehead}{1}
+		\addtfheadcolumn{0.4}{Potenciales}%
+		\addtfheadcolumn{0.6}{Unidades Reducidas}%
+	\end{tabularframehead}
+	\tabularframecontent{
+		\textbf{Repulsivo}\\
+		\vspace{0.5cm}
+		$w_{int}(r) = \epsilon \left(\frac{\sigma}{r}\right)^6$\\
+		\vspace{0.5cm}
+		\textbf{Lennard-Jones}\\
+		\vspace{0.5cm}
+		$w_{int}(r) = \epsilon \left[ \left(\frac{\sigma}{r}\right)^{12} - 2\left(\frac{\sigma}{r}\right)^6 \right]$
+	}{
+		\insertimage[]{comparativa_potenciales.png}{width=1\textwidth}{Comparativa entre el potencial repulsivo y el de Lennard-Jones.}
+	}
 \end{frame}
 
-\begin{frame}{Implementación}
-	\begin{itemize}
-		\item C++ para los cálculos numéricos 
-		\item Python para orquestración, análisis y visualización
-		\item Optimización usando listas de Verlet para reducir el peso computacional de $\mathcal{O}(N^2)$ a $\mathcal{O}(N)$
-		\item Estimado $\sim 30-50 \times \text{vs NumPy}$, $\sim 2 \times \text{vs Numba}$
-	\end{itemize}
-	
+\begin{frame}{Parámetros Generales}
+	\tabularframeheadrepeat{2} 
+	\tabularframecfgalign{true}{true} % Configura alineación vertical (primer parámetro)
+	\tabularframesinglecontent{%
+	Usamos unidades reducidas para generalizar los resultados, de forma que creamos simulaciones generales:
+		\vspace{0.2cm}
+		\begin{center}
+			$k_B^*=\sigma^*=\epsilon^*=m^*=1$
+		\end{center}
+		\vspace{0.2cm}
+		\begin{block}{Simulación de Sistemas Específicos}
+			Usamos constantes de proporcionalidad para adaptar las unidades reducidas a sistemas reales. Por ejemplo, para el argón: $\sigma=\sigma^* \cdot 3.4\text{\AA}$, $\epsilon=\epsilon^* \cdot 0.01\text{eV}$, $m=m^* \cdot 39.948\text{u}$ etc.
+		\end{block}
+	}
 \end{frame}
-
 
 % ---------------------------------------------------------------------
-\section{Verificación y Propiedades Fundamentales}
 
-\begin{frame}{Distribución Maxwell-Boltzmann}
-	
+\section{Verificación y Propiedades Fundamentales}
+\begin{frame}{Contenidos}
+	\tableofcontentscurrent
 \end{frame}
 
+\begin{frame}{Dinámica de Posiciones}
+	\textbf{Autodifusión:} Trayectoria Markoviana de una partícula individual.
+	\vspace{0.2cm}
+	\centering
+	\includegraphics[width=0.65\textwidth]{img/9_trayectoria_N1000_PBCFalse_LJTrue_thermostat_true.png}{Trayectoria de una partícula en el sistema.}
+\end{frame}
+
+\begin{frame}{Dinámica de Velocidades}
+	%figura doble
+\textbf{Distribuciones de Maxwell-Boltzmann}
+	\begin{columns}
+		\column{.5\textwidth}
+		\insertimage{img/7_velocidad_all_once_N1000_rho0p4_PBCTrue_LJTrue.png}{width=\textwidth}{Histograma de velocidades de una partícula.}
+		
+		\column{.5\textwidth}
+		\insertimage{img/8_velocidad_tracked_N1000_rho0p4_PBCTrue_LJTrue.png}{width=\textwidth}{Distribución de velocidades del sistema.}
+	\end{columns}
+	\vspace{0.5cm}
+\textbf{Hipótesis Ergódica:} $\langle v_1 \rangle_\text{tiempo}=\langle v \rangle_\text{sistema}$
+\end{frame}
 
 \begin{frame}{Conservación de la Energía (MD)}
 	% Constancia de E_total vs. variaciones de E_kin y E_pot.
-\end{frame}
-
-\begin{frame}{Distribución de Velocidades de Maxwell-Boltzmann}
-	%figura doble
-
-	\begin{columns}
-		\column{.4\textwidth}
-		\insertimage{img/7_velocidad_all_once_N1000_rho0p4_PBCTrue_LJTrue.png}{width=\textwidth}{Histograma de velocidades.}
-		
-		\column{.4\textwidth}
-		\insertimage{img/8_velocidad_tracked_N1000_rho0p4_PBCTrue_LJTrue.png}{width=\textwidth}{Distribución acumulada de velocidades.}
-	\end{columns}
-
-\end{frame}
-
-\begin{frame}{Autodifusión}
-	\centering
-	\includegraphics[width=0.8\textwidth]{img/9_trayectoria_N1000_PBCFalse_LJTrue_thermostat_true.png}
 \end{frame}
 
 \begin{frame}{Simulación con gravedad}
