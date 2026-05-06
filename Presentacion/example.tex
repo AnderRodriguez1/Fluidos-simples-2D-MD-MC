@@ -118,7 +118,7 @@ Genera configuraciones del sistema propiendo cambios en los microestados de form
 		\end{itemize}
 		
 % IMPORTANTE: El \begin pegado al margen izquierdo
-\begin{sourcecode}{cpp}{Condiciones de Contorno Rígidas.}
+\begin{sourcecode}{cpp}{Implementación de Condiciones de Contorno Rígidas en C++.}
 if (new_x < 0.0) {
     new_x = -new_x; // Reflejo en 0
     vx[i] = -vx[i]; // Inversión de v_x
@@ -169,11 +169,11 @@ if (use_pbc) {
 	\end{tabularframehead}
 	\tabularframecontent{
 		\textbf{Repulsivo}\\
-		\vspace{0.5cm}
+		\newline
 		$w_{int}(r) = \epsilon \left(\frac{\sigma}{r}\right)^6$\\
-		\vspace{0.5cm}
+		\newline
 		\textbf{Lennard-Jones}\\
-		\vspace{0.5cm}
+		\newline
 		$w_{int}(r) = \epsilon \left[ \left(\frac{\sigma}{r}\right)^{12} - 2\left(\frac{\sigma}{r}\right)^6 \right]$
 	}{
 		\insertimage[]{comparativa_potenciales.png}{width=1\textwidth}{Comparativa entre el potencial repulsivo y el de Lennard-Jones.}
@@ -198,16 +198,14 @@ if (use_pbc) {
 
 % ---------------------------------------------------------------------
 
-\section{Verificación y Propiedades Fundamentales}
+\section{Verificación de Propiedades Fundamentales}
 \begin{frame}{Contenidos}
 	\tableofcontentscurrent
 \end{frame}
 
 \begin{frame}{Dinámica de Posiciones}
 	\textbf{Autodifusión:} Trayectoria Markoviana de una partícula individual.
-	\vspace{0.2cm}
-	\centering
-	\includegraphics[width=0.65\textwidth]{img/9_trayectoria_N1000_PBCFalse_LJTrue_thermostat_true.png}{Trayectoria de una partícula en el sistema.}
+	\insertimage{img/9_trayectoria_N1000_PBCFalse_LJTrue_thermostat_true.png}{width=0.5\textwidth}{Trayectoria de una partícula en el sistema.}
 \end{frame}
 
 \begin{frame}{Dinámica de Velocidades}
@@ -215,85 +213,110 @@ if (use_pbc) {
 \textbf{Distribuciones de Maxwell-Boltzmann}
 	\begin{columns}
 		\column{.5\textwidth}
-		\insertimage{img/7_velocidad_all_once_N1000_rho0p4_PBCTrue_LJTrue.png}{width=\textwidth}{Histograma de velocidades de una partícula.}
+		\insertimage{img/7_velocidad_all_once_N1000_rho0p4_PBCTrue_LJTrue.png}{width=\textwidth}{Distribución de velocidades del sistema en un instante.}
 		
 		\column{.5\textwidth}
-		\insertimage{img/8_velocidad_tracked_N1000_rho0p4_PBCTrue_LJTrue.png}{width=\textwidth}{Distribución de velocidades del sistema.}
+		\insertimage{img/8_velocidad_tracked_N1000_rho0p4_PBCTrue_LJTrue.png}{width=\textwidth}{Distribución de velocidades de una partícula en una simulación.}
 	\end{columns}
 	\vspace{0.5cm}
-\textbf{Hipótesis Ergódica:} $\langle v_1 \rangle_\text{tiempo}=\langle v \rangle_\text{sistema}$
+\textbf{Se cumple la Hipótesis Ergódica:} $\langle v_1 \rangle_\text{tiempo}=\langle v \rangle_\text{sistema}$
 \end{frame}
 
-\begin{frame}{Conservación de la Energía (MD)}
-	% Constancia de E_total vs. variaciones de E_kin y E_pot.
+\begin{frame}{Conservación de la Energía}
+	% E total con MC y MD
 \end{frame}
 
-\begin{frame}{Simulación con gravedad}
-	
+\begin{frame}{Calor Específico}
+	% C_v a través de fluctuaciones de energía
 \end{frame}
+
+% Aquí no sabría si meter lo de la gravedad.
 
 % ---------------------------------------------------------------------
-\section{Exploración del Espacio de Parámetros}
 
-\begin{frame}{Condiciones de Contorno: PBC vs. Sin PBC}
+\section{Elección de Parámetros de Simulación}
+
+\begin{frame}{Contenidos}
+	\tableofcontentscurrent
+\end{frame}
+
+\begin{frame}{Condiciones de Contorno: Paredes Rígidas vs. PBC}
 	
 	\begin{columns}
-		\column{.4\textwidth}
-		\insertimage{img/6_T_evolucion_MD_PBCFalse_LJTrue_rho0p8.png}{width=\textwidth}{Evolución de la temperatura sin PBC.}
+		\column{.5\textwidth}
+		\insertimage{img/6_T_evolucion_MD_PBCFalse_LJTrue_rho0p8.png}{width=\textwidth}{Evolución de la temperatura sin PBC para distintos sistemas.}
 		
-		\column{.4\textwidth}
-		\insertimage{img/6_T_evolucion_MD_PBCTrue_LJTrue_rho0p8.png}{width=\textwidth}{Evolución de la temperatura con PBC.}
+		\column{.5\textwidth}
+		\insertimage{img/6_T_evolucion_MD_PBCTrue_LJTrue_rho0p8.png}{width=\textwidth}{Evolución de la temperatura con PBC para distintos sistemas.}
 	\end{columns}
-
+\begin{alertblock}{Condiciones de Contorno Rígidas}
+	La temperatura disminuye con el número de pasos temporales, comportamiento asociado a los cálculos de Velocity-Verlet.
+\end{alertblock}
 \end{frame}
 
-\begin{frame}{Control de Temperatura: Termostato vs. Sin Termostato}
-	% Utilidad del rescalado de velocidades / Termostatos para estabilizar T.
+\begin{frame}{Potenciales}
+	\insertimage[]{img/4_gr_Atraccion_MD_PBCTrue_rho0p3.png}{width=0.7\textwidth}{Función de correlacion de par en función de la distancia para distintos potenciales. Parámetros reducidos: $T^* = 0.4$, $\rho^* = 0.3$.}
+	\begin{block}{}
+		El potencial de Lennard-Jones provoca picos de correlación más pronunciados.
+	\end{block}
 \end{frame}
 
-\begin{frame}{Potencial: Lennard-Jones Completo vs. Sólo Repulsivo}
-	\begin{itemize}
-		\item $T^* = 0.4$, $\rho^* = 0.3$
-	\end{itemize}
-
-	\centering
-	\includegraphics[width=0.8\textwidth]{img/4_gr_Atraccion_MD_PBCTrue_rho0p3.png}
-
-\end{frame}
-
-\begin{frame}{Definición de Parámetros de Simulación Base}
-	% Resumen justificativo de las condiciones (con PBC, con/sin termostato, LJ, etc.) que usaremos para el argón.
-\end{frame}
+% Aquí no se si podríamos incluir algo más tipo con vs sin termostato.
 
 % ---------------------------------------------------------------------
-\section{Resultados Específicos: Argón 2D}
+\section{Argón 2D}
+\begin{frame}{Contenidos}
+	\tableofcontentscurrent
+\end{frame}
 
-\begin{frame}{Parámetros del Argón}
+\begin{frame}{Elección de Parámetros}
+	\begin{block}{Parámetros de Simulación}
+		\begin{itemize}
+			\item \textbf{Condiciones de contorno:} PBC
+			\item \textbf{Potencial:} Lennard-Jones
+		\end{itemize}
+	\end{block}
+	\begin{block}{Constantes del Argón}
+		\begin{itemize}
+		\item \textbf{Longitud ($\sigma$):} $3.40 \text{ \AA}$ 
+		
+		\item \textbf{Temperatura y Energía ($\epsilon/k_B$):} $119.8 \text{ K}$ 
+		
+		\item \textbf{Masa atómica ($m$):} $39.95 \text{ amu} \ (6.63 \times 10^{-26} \text{ kg})$ 
+		
+		\item \textbf{Densidad ($1/\sigma^2$):} $0.0865 \text{ \AA}^{-2}$ 
+		
+		\item \textbf{Tiempo ($\tau = \sigma\sqrt{m/\epsilon}$):} $2.15 \times 10^{-12} \text{ s} = 2.15 \text{ ps}$ 
+		
+		\item \textbf{Velocidad ($\sqrt{\epsilon/m}$):} $\approx 158 \text{ m/s}$ 
+		
+		\item \textbf{Presión ($\epsilon/\sigma^2$):} $0.0143 \text{ N/m}$ (Equivalente a tensión superficial)
+	\end{itemize}
+	\end{block}
+\end{frame}
+
+\begin{frame}{Transición de Fase}
 	% Valores reales de sigma y epsilon usados para el argón, reducidos a las magnitudes no dimensionales L-J.
 \end{frame}
 
-\subsection{Estructura del Fluido}
-\begin{frame}{Función de Distribución Radial $g(r)$}
+\begin{frame}{Función de Correlación de Par $g(r)$}
 	% Gráficas de g(r) para distintas densidades o temperaturas.
 \end{frame}
 
-\begin{frame}{Factor de Estructura Estático $S(q)$ y su Pico Máximo}
+\begin{frame}{Factor de Estructura $S(q)$}
 	% FT(g(r)) para estudiar picos de difracción.
 \end{frame}
 
-\subsection{Termodinámica}
-\begin{frame}{Calor Específico ($C_v$)}
-	% Cálculo de C_v a través de fluctuaciones de la energía interna y desviaciones estándar.
-\end{frame}
-
-\begin{frame}{Comparación de Simulaciones MD y MC con Experimentos}
-	% Cómo se ajustan nuestros resultados con los datos experimentales reales esperados para Argón.
-\end{frame}
+% No se si seria posible meter algo acerca de la presion 
 
 % ---------------------------------------------------------------------
 \section{Conclusiones}
 
-\begin{frame}{Conclusiones y Trabajo Futuro}
+\begin{frame}{Contenidos}
+	\tableofcontentscurrent
+\end{frame}
+
+\begin{frame}{Conclusiones}
 	% Balance global del modelo MD y MC
 \end{frame}
 
