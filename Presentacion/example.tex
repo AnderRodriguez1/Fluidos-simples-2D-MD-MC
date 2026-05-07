@@ -198,7 +198,7 @@ if (use_pbc) {
 
 % ---------------------------------------------------------------------
 
-\section{Verificación de Propiedades Fundamentales}
+\section{Análisis dePropiedades Fundamentales}
 \begin{frame}{Contenidos}
 	\tableofcontentscurrent
 \end{frame}
@@ -222,15 +222,42 @@ if (use_pbc) {
 \textbf{Se cumple la Hipótesis Ergódica:} $\langle v_1 \rangle_\text{tiempo}=\langle v \rangle_\text{sistema}$
 \end{frame}
 
-\begin{frame}{Conservación de la Energía}
-	% E total con MC y MD
+\begin{frame}{Energía Potencial}
+	\begin{columns}
+		\column{.5\textwidth}
+		\insertimage{img/convergencia_energia_LJ.png}{width=\textwidth}{Energía potencial media del sistema con potencial de interacción de Lennard-Jones.}
+		
+		\column{.5\textwidth}
+		\insertimage{img/convergencia_energia_REP.png}{width=\textwidth}{Energía potencial media del sistema con potencial de interacción repulsivo.}
+	\end{columns}
+	\vspace{0.5cm}
+	La energía potencial del sistema converge a un valor estable independientemente del método de simulación y de las condiciones de contorno.
+	\begin{block}{Energía Potencial}
+		$\langle u_\text{int}\rangle=\frac{\langle W_\text{int}\rangle}{N}=\frac{1}{2N}\langle\sum_{i\neq j}^{}w_{int}(r_{ij})\rangle$
+	\end{block}
+\end{frame}
+
+\begin{frame}{Energía Potencial: Función de Correlación de Par $g(r)$}
+\begin{columns}
+		\column{.5\textwidth}
+		\insertimage{img/integral_termo_LJ.png}{width=\textwidth}{Energía potencial media del sistema inferida mediante $g(r)$ para el potencial de Lennard-Jones.}
+		
+		\column{.5\textwidth}
+		\insertimage{img/integral_termo_REP.png}{width=\textwidth}{Energía potencial media del sistema inferida mediante $g(r)$ para el potencial de interacción repulsivo.}
+	\end{columns}
+	\vspace{0.5cm}
+	\begin{block}{Energía Potencial inferida mediante $g(r)$}
+		$\langle u_\text{int}\rangle=\frac{\bar{n}}{2}\int_{}^{}d^3\vec{r}g(r)w_\text{int}(r)$
+	\end{block}
 \end{frame}
 
 \begin{frame}{Calor Específico}
-	% C_v a través de fluctuaciones de energía
+		\insertimage{img/calor_especifico_T_1.png}{width=0.6\textwidth}{Calor específico del sistema en función de la temperatura. }
+		\vspace{0.2cm}
+		El calor específico, idealmente en unidades reducidas se mantiene constante e igual a 1 ($c^*_V\approx 1$):
+		\vspace{0.2cm}
+		\insertgathered[]{c_V=\left(\frac{\partial E}{\partial T}\right)_V}
 \end{frame}
-
-% Aquí no sabría si meter lo de la gravedad.
 
 % ---------------------------------------------------------------------
 
@@ -296,17 +323,42 @@ if (use_pbc) {
 \end{frame}
 
 \begin{frame}{Transición de Fase}
+	La temperatura crítica del Argón es de $T_c = 150.8 \text{ K}$.
+	\begin{block}{Temperatura Crítica en la Simulación}
+		En nuestro sistema la transición comienza a ocurrir alrededor de $T^*=1\rightarrow T=119.8\text{ K}$
+	\end{block}
+	\begin{columns}
+		\column{.33\textwidth}
+		\insertanimatedimage[]{animaciones/mdsimulationlowtempgravity005/frame}{width=\textwidth,every=2}{15}{249}{Simulación del sistema a $T^*=0.3, \ g=0.05$.}
+		
+		\column{.33\textwidth}
+		\insertanimatedimage[]{animaciones/mdsimulationmidtempgravity005/frame}{width=\textwidth,every=2}{15}{249}{Simulación del sistema a $T^*=1.0, \ g=0.05$.}
+
+		\column{.33\textwidth}
+		\insertanimatedimage[]{animaciones/mdsimulationhightempgravity005/frame}{width=\textwidth,every=2}{15}{249}{Simulación del sistema a $T^*=8.0, \ g=0.05$.}
+		
+		
+	\end{columns}
 	% Valores reales de sigma y epsilon usados para el argón, reducidos a las magnitudes no dimensionales L-J.
 \end{frame}
 
 \begin{frame}{Función de Correlación de Par $g(r)$}
-	% Gráficas de g(r) para distintas densidades o temperaturas.
+
 \end{frame}
 
-\begin{frame}{Factor de Estructura $S(q)$}
-	% FT(g(r)) para estudiar picos de difracción.
-\end{frame}
+\begin{frame}{Factor de Estructura $S(Q)$}
+	\begin{columns}
+		\column{0.5\textwidth}
+		\insertimage[]{img/factor_estructura.png}{width=0.95\textwidth}{Factor de estructura $S(Q)$ del sistema. El primer pico de difracción aparece alrededor de $Q=1.8\text{\AA}^{-1}$.}
+		
+		\column{0.5\textwidth}
+		\insertimage[]{img/Factor_Q.png}{width=0.6\textwidth}{Taub et. al. (1977). Neutron scattering study of $^{36}Ar$ monolayer films adsorbed on graphite.}
+	\end{columns}
+\begin{block}{Picos de Difracción}
+	El primer mázimo de difracción se calcula usando $Q_{10}=\frac{4\pi}{a \sqrt{3}}$. A $T=60K$,  $a=4.2\text{\AA}$ $\rightarrow Q_{10}=1.73\text{\AA}^{-1}$. En la simulación, el primer pico de difracción aparece en $Q=1.8\text{\AA}^{-1}$.
+\end{block}
 
+\end{frame}
 % No se si seria posible meter algo acerca de la presion 
 
 % ---------------------------------------------------------------------
