@@ -388,7 +388,7 @@ if (use_pbc) {
 \begin{frame}{Factor de Estructura $S(Q)$}
 	\begin{columns}
 		\column{0.5\textwidth}
-		\insertimage[]{img/factor_estructura.png}{width=0.95\textwidth}{Factor de estructura $S(Q)$ del sistema. El primer pico de difracción aparece alrededor de $Q=1.8\text{\AA}^{-1}$.}
+		\insertimage[]{img/factor_estructura.png}{width=0.95\textwidth}{Factor de estructura $S$ del argón en función del momento transferido $\mathbf{Q} (\text{\AA}^{-1})$. El primer pico de difracción aparece alrededor de $Q=1.8\text{\AA}^{-1}$.}
 		
 		\column{0.5\textwidth}
 		\insertimage[]{img/Factor_Q.png}{width=0.6\textwidth}{Número de cuentas detectadas en función del momento transferido $\mathbf{Q} (\text{\AA}^{-1})$. Taub et. al. (1977). Neutron scattering study of $^{36}Ar$ monolayer films adsorbed on graphite.}
@@ -408,7 +408,24 @@ if (use_pbc) {
 \end{frame}
 
 \begin{frame}{Conclusiones}
-	% Balance global del modelo MD y MC
+	\begin{block}{MD vs MC}
+		\begin{itemize}
+			\item Ambos métodos son consistentes para simular fluidos simples en 2D, alcanzando la convergencia.
+			\item El método de Monte Carlo conlleva mucho mayor costo computacional.
+			\item Se podrían mejorar los resultados de MD usando termostatos más precisos.
+			\item Se podría mitigar el decrecimiento de $T$ con CCR empleando pasos de tiempo más cortos en las listas de Verlet.
+		\end{itemize}		
+	\end{block}
+
+	\begin{block}{Ampliaciones}
+		\begin{itemize}
+			\item Estudiar el sistema con otros potenciales de interacción, como el de morse o el de Yukawa.
+			\item Estudiar la dinámica de sistemas mixtos, como mezclas binarias o sistemas con partículas de diferentes tamaños.
+			\item Estudiar otras colectividades como la isobárica.
+			\item Estudiar magnitudes como el coeficiente de compresibilidad o el calor específico cerca del punto crítico.
+		\end{itemize}
+		
+	\end{block}
 \end{frame}
 
 \section{Backup}
