@@ -4,7 +4,7 @@ import matplotlib.pyplot as plt
 
 # ===== RUTAS =====
 REPO_ROOT = Path(__file__).resolve().parent.parent
-RESULTS_DIR = REPO_ROOT / "results_comparison_repulsive_LJ"
+RESULTS_DIR = REPO_ROOT / "results_comparison"
 SPECIFIC_HEAT_DIR = REPO_ROOT / "results_for_specific_heat"
 OUT_DIR = RESULTS_DIR / "plots"
 
@@ -459,7 +459,7 @@ def plot_md_temperature_evolution(md_cases, thermostat_filter, output_tag):
                     if temps is not None:
                         plt.plot(np.arange(len(temps)), temps, label=f"N={case['N']}", marker="", linestyle="-", alpha=0.85)
 
-                title_pbc = "PBC" if pbc else "Paredes Abiertas"
+                title_pbc = "PBC" if pbc else "No PBC"
                 pot_title = "Lennard-Jones" if lj else "Repulsivo"
                 plt.xlabel("Muestra de Medición")
                 plt.ylabel("Temperatura Instantánea $T$")
@@ -687,11 +687,11 @@ def main():
     # plot_gr_method_comparison(mc_cases, md_cases, all_cases, output_tag)
     # plot_gr_potential_comparison(md_cases, all_cases, output_tag)
     # plot_energy_integral_vs_n(all_cases, output_tag)
-    # plot_md_temperature_evolution(md_cases, thermostat_filter, output_tag)
+    plot_md_temperature_evolution(md_cases, thermostat_filter, output_tag)
     # plot_md_speed_and_trajectory(md_cases, output_tag)
-    specific_heat_data = load_specific_heat_series(SPECIFIC_HEAT_DIR)
-    processed_specific_heat = calculate_specific_heat(specific_heat_data)
-    plot_specific_heat(processed_specific_heat)
+    # specific_heat_data = load_specific_heat_series(SPECIFIC_HEAT_DIR)
+    # processed_specific_heat = calculate_specific_heat(specific_heat_data)
+    # plot_specific_heat(processed_specific_heat)
 
     print(f"\n¡Análisis completado! Revisa la carpeta {OUT_DIR} para ver los resultados.")
     
