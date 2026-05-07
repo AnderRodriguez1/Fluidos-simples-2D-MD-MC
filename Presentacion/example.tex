@@ -65,9 +65,9 @@
 
 \begin{frame}{Fundamentos de Dinámica Molecular (MD)}
 	\begin{itemize}
-	\item \textbf{Termostato de Berendsen:} Mantiene la temperatura (NVT) mediante un rescalado de las velocidades para acoplarlas a un baño térmico:
+	\item \textbf{Termostato de Berendsen:} Mantiene la temperatura (NVT) mediante un reescalado de las velocidades para acoplarlas a un baño térmico:
 		\insertgathered[]{
-			k_B \Theta_{n+1} = \frac{m}{(N-\delta)D} \mathbf{v}_{n+1} \cdot \mathbf{v}_{n+1} \ \ , ; \delta = \begin{cases*}
+			k_B \Theta_{n+1} = \frac{m}{(N-\delta)D} \mathbf{v}_{n+1} \cdot \mathbf{v}_{n+1} \ \ ; \delta = \begin{cases*}
 				0 \ \  \text{(Paredes)} \\
 				1 \ \ \text{(PBC)}
 			\end{cases*}
@@ -89,7 +89,7 @@
 \begin{frame}{Método de Monte Carlo}
 	\textbf{Algoritmo de Aceptación-Rechazo}\\
 	\vspace{0.3cm}
-Genera configuraciones del sistema propiendo cambios en los microestados de forma aleatoria:
+Genera configuraciones del sistema proponiendo cambios en los microestados de forma aleatoria:
 	\begin{itemize}
 		\item \textbf{Movimientos Aleatorios:} Se propone un desplazamiento $\Delta \vec{r}$ al azar para una de las partículas.
 		\item \textbf{Criterio de Aceptación:} Si el cambio de energía $\Delta E = E_{f} - E_{0}$ es negativo, se acepta el movimiento. Si aumenta, se acepta con probabilidad:
@@ -198,7 +198,7 @@ if (use_pbc) {
 
 % ---------------------------------------------------------------------
 
-\section{Análisis dePropiedades Fundamentales}
+\section{Análisis de Propiedades Fundamentales}
 \begin{frame}{Contenidos}
 	\tableofcontentscurrent
 \end{frame}
@@ -220,6 +220,25 @@ if (use_pbc) {
 	\end{columns}
 	\vspace{0.5cm}
 \textbf{Se cumple la Hipótesis Ergódica:} $\langle v_1 \rangle_\text{tiempo}=\langle v \rangle_\text{sistema}$
+\end{frame}
+
+\begin{frame}{Transición de Fase}
+	\begin{block}{Temperatura Crítica en la Simulación}
+		En nuestro sistema la transición comienza a ocurrir alrededor de $T^*=1$
+	\end{block}
+	\begin{columns}
+		\column{.33\textwidth}
+		\insertanimatedimage[]{animaciones/mdsimulationlowtempgravity005/frame}{width=\textwidth,every=2}{15}{249}{Simulación del sistema a $T^*=0.3, \ g=0.05$.}
+		
+		\column{.33\textwidth}
+		\insertanimatedimage[]{animaciones/mdsimulationmidtempgravity005/frame}{width=\textwidth,every=2}{15}{249}{Simulación del sistema a $T^*=1.0, \ g=0.05$.}
+
+		\column{.33\textwidth}
+		\insertanimatedimage[]{animaciones/mdsimulationhightempgravity005/frame}{width=\textwidth,every=2}{15}{249}{Simulación del sistema a $T^*=8.0, \ g=0.05$.}
+		
+		
+	\end{columns}
+	% Valores reales de sigma y epsilon usados para el argón, reducidos a las magnitudes no dimensionales L-J.
 \end{frame}
 
 \begin{frame}{Energía Potencial}
@@ -252,8 +271,17 @@ if (use_pbc) {
 \end{frame}
 
 \begin{frame}{Calor Específico}
-		\insertimage{img/calor_especifico_T_1.png}{width=0.6\textwidth}{Calor específico del sistema en función de la temperatura. }
-		\vspace{0.2cm}
+	\begin{columns}
+
+		\column{.5\textwidth}
+		\insertimage{img/energia_por_particula_T_1.png}{width=\textwidth}{Energía por partícula del sistema en función de la temperatura.}
+
+		\column{.5\textwidth}
+		\insertimage{img/calor_especifico_T_1.png}{width=\textwidth}{Calor específico del sistema en función de la temperatura.}
+
+	\end{columns}
+
+	\vspace{0.2cm}
 		El calor específico, idealmente en unidades reducidas se mantiene constante e igual a 1 ($c^*_V\approx 1$):
 		\vspace{0.2cm}
 		\insertgathered[]{c_V=\left(\frac{\partial E}{\partial T}\right)_V}
@@ -321,29 +349,40 @@ if (use_pbc) {
 	\end{itemize}
 	\end{block}
 \end{frame}
+\begin{frame}{Función de Correlación de Par $g(r)$ y Factor de Estructura $S(Q)$}
+    \begin{columns}[c]
 
-\begin{frame}{Transición de Fase}
-	La temperatura crítica del Argón es de $T_c = 150.8 \text{ K}$.
-	\begin{block}{Temperatura Crítica en la Simulación}
-		En nuestro sistema la transición comienza a ocurrir alrededor de $T^*=1\rightarrow T=119.8\text{ K}$
-	\end{block}
-	\begin{columns}
-		\column{.33\textwidth}
-		\insertanimatedimage[]{animaciones/mdsimulationlowtempgravity005/frame}{width=\textwidth,every=2}{15}{249}{Simulación del sistema a $T^*=0.3, \ g=0.05$.}
-		
-		\column{.33\textwidth}
-		\insertanimatedimage[]{animaciones/mdsimulationmidtempgravity005/frame}{width=\textwidth,every=2}{15}{249}{Simulación del sistema a $T^*=1.0, \ g=0.05$.}
+        %--- Columna izquierda: figura ---
+        \begin{column}{0.51\textwidth}
+            \insertimage{img/funcion_correlacion_par_argon.png}{width=\textwidth}%
+                {$g(r)$ simulada para Argón bidimensional con $\rho^*=0.75$, $T^*=0.5$.}
+        \end{column}
 
-		\column{.33\textwidth}
-		\insertanimatedimage[]{animaciones/mdsimulationhightempgravity005/frame}{width=\textwidth,every=2}{15}{249}{Simulación del sistema a $T^*=8.0, \ g=0.05$.}
-		
-		
-	\end{columns}
-	% Valores reales de sigma y epsilon usados para el argón, reducidos a las magnitudes no dimensionales L-J.
-\end{frame}
+        %--- Columna derecha: relaciones matemáticas ---
+        \begin{column}{0.48\textwidth}
 
-\begin{frame}{Función de Correlación de Par $g(r)$}
+            \textbf{Transformada de Fourier}
+            \begin{equation*}
+                S(Q) = 1 + \rho \int \bigl[g(\mathbf{r}) - 1\bigr]\,
+                       e^{i\mathbf{Q}\cdot\mathbf{r}}\,\mathrm{d}\mathbf{r}
+            \end{equation*}
 
+            \vspace{0.8em}
+            \textbf{Usando simetría radial en 2D}
+            \begin{equation*}
+                S(Q) = 1 + 2\pi\rho
+                       \int_{0}^{\infty}
+                       \bigl[g(r)-1\bigr]\,
+                       J_{0}(Qr)\,r\,\mathrm{d}r
+            \end{equation*}
+
+            \vspace{0.5em}
+            \footnotesize
+            donde $J_0$ es la función de Bessel de primera especie
+            de orden cero y $\rho$ la densidad numérica 2D.
+
+        \end{column}
+    \end{columns}
 \end{frame}
 
 \begin{frame}{Factor de Estructura $S(Q)$}
@@ -352,10 +391,10 @@ if (use_pbc) {
 		\insertimage[]{img/factor_estructura.png}{width=0.95\textwidth}{Factor de estructura $S(Q)$ del sistema. El primer pico de difracción aparece alrededor de $Q=1.8\text{\AA}^{-1}$.}
 		
 		\column{0.5\textwidth}
-		\insertimage[]{img/Factor_Q.png}{width=0.6\textwidth}{Taub et. al. (1977). Neutron scattering study of $^{36}Ar$ monolayer films adsorbed on graphite.}
+		\insertimage[]{img/Factor_Q.png}{width=0.6\textwidth}{Número de cuentas detectadas en función del momento transferido $\mathbf{Q} (\text{\AA}^{-1})$. Taub et. al. (1977). Neutron scattering study of $^{36}Ar$ monolayer films adsorbed on graphite.}
 	\end{columns}
 \begin{block}{Picos de Difracción}
-	El primer mázimo de difracción se calcula usando $Q_{10}=\frac{4\pi}{a \sqrt{3}}$. A $T=60K$,  $a=4.2\text{\AA}$ $\rightarrow Q_{10}=1.73\text{\AA}^{-1}$. En la simulación, el primer pico de difracción aparece en $Q=1.8\text{\AA}^{-1}$.
+	El primer máximo de difracción se calcula usando $Q_{10}=\frac{4\pi}{a \sqrt{3}}$. A $T=60K$,  $a\approx4.2\text{\AA}$ $\rightarrow Q_{10}\approx1.73\text{\AA}^{-1}$. En la simulación, el primer pico de difracción aparece en $Q=1.8\text{\AA}^{-1}$.
 \end{block}
 
 \end{frame}

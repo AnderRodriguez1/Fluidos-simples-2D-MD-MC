@@ -17,7 +17,7 @@ sigma = 1.0
 
 # Fórmulas
 v_repulsivo = epsilon * (sigma / r)**6
-v_lj = 4 * epsilon * ((sigma / r)**12 - (sigma / r)**6)
+v_lj = epsilon * ((sigma / r)**12 - (sigma / r)**6)
 
 plt.figure(figsize=(8, 5))
 
@@ -30,12 +30,12 @@ plt.plot(r, v_lj, label=r'Lennard-Jones', color='blue', linewidth=2.5)
 
 # Marcar el mínimo del pozo L-J
 r_min = 2**(1/6) * sigma
-plt.plot(r_min, -epsilon, 'o', color='blue', markersize=8)
-plt.vlines(r_min, -1.5, -epsilon, colors='gray', linestyles='dotted')
-plt.text(r_min + 0.1, -epsilon, r'Mínimo ($-\epsilon$)', verticalalignment='center', color='blue')
+plt.plot(r_min, -epsilon/4, 'o', color='blue', markersize=8)
+plt.vlines(r_min, -1.5, -epsilon/4, colors='gray', linestyles='dotted')
+plt.text(r_min + 0.1, -epsilon/4 - 0.1, r'Mínimo ($-\epsilon / 4$)', verticalalignment='center', color='blue')
 
 # Configuración de ejes
-plt.ylim(-1.5, 3.0)
+plt.ylim(-0.5, 3.0)
 plt.xlim(0.8, 3.0)
 plt.xlabel(r'Distancia interpartícula ($r/\sigma$)')
 plt.ylabel(r'Energía ($w_{int}/\epsilon$)')

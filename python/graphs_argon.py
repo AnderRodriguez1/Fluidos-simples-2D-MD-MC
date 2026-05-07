@@ -52,14 +52,33 @@ def plot_Sq(q_array, S_q_md, S_q_mc):
     plt.plot(q_real, S_q_mc, label='Monte Carlo', color='orange', linestyle='--', lw=2)
 
     # Añadir la referencia experimental (ej. el líquido expandido del paper)
-    plt.axvline(x=1.81, color='red', linestyle=':', label='Exp. Taub et al. (Líquido)')
+    plt.axvline(x=1.73, color='red', linestyle=':', label='Exp. Taub et al. (Líquido)')
 
-    plt.xlabel(r'Momento transferido $Q \ (\AA^{-1})$')
-    plt.ylabel(r'Factor de Estructura $S(Q)$')
-    plt.title('Difracción de Neutrones Simulada (Argón 2D)')
+    plt.xlabel(r'Momento transferido $Q \ (\AA^{-1})$', fontsize=14)
+    plt.ylabel(r'Factor de Estructura $S(Q)$', fontsize=14)
+    plt.title('Difracción de Neutrones Simulada (Argón 2D)', fontsize=18)
     plt.legend()
     plt.grid(True)
     plt.xlim(0, 6) # Enfocar en la zona interesante (q reales)
+    plt.show()
+
+def plot_g_r(r, g_r_md, g_r_mc):
+    """
+    Grafica g(r) para ambas simulaciones.
+    """
+
+    real_r = r * 3.40 # Convertir a Angstroms usando sigma del Argón
+
+    plt.figure(figsize=(10, 6))
+    plt.plot(real_r, g_r_md, label='Dinámica Molecular', color='blue', lw=2)
+    plt.plot(real_r, g_r_mc, label='Monte Carlo', color='orange', linestyle='--', lw=2)
+
+    plt.xlabel(r'Distancia $r \ (\AA)$', fontsize=14)
+    plt.ylabel(r'Función de Correlación de Par $g(r)$', fontsize=14)
+    plt.title('Función de Correlación de Par Simulada (Argón 2D)', fontsize=18)
+    plt.legend()
+    plt.grid(True)
+    plt.xlim(0, 30)
     plt.show()
 
 def main():
@@ -77,6 +96,6 @@ def main():
     
     # Graficar los resultados
     plot_Sq(q_array, S_q_md, S_q_mc)
-
+    plot_g_r(r_md, g_r_md, g_r_mc)
 if __name__ == "__main__":
     main()
