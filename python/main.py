@@ -5,7 +5,7 @@ from pathlib import Path
 # Parámetros
 NUM_PARTICLES = 10**3
 N_LIST = [1000]
-DENSITIES = [0.2, 0.4, 0.6, 0.8]
+DENSITIES = [0.6]
 TEMPERATURES = [1.0]
 EQUIL_STEPS = 10**5
 MEASURE_STEPS = 10**6
@@ -29,7 +29,7 @@ DT = 0.001
 TAU = 0.01
 
 MAIN_PATH = Path(__file__)
-OUTPUT_DIR = MAIN_PATH.parent.parent / "results"
+OUTPUT_DIR = MAIN_PATH.parent.parent / "results_g_r_comparison"
 
 def main():
     
@@ -38,25 +38,25 @@ def main():
         for density in DENSITIES:
             print(f"Simulando para densidad={density}...")
             for num_particles in N_LIST:
-                for use_pbc in BOOL_OPTIONS:
+                for use_pbc in FALSE_OPTION:
                     for use_lj in BOOL_OPTIONS:
                         print(f"Simulando para N={num_particles} partículas, PBC={use_pbc}, LJ={use_lj}...")
 
-                        # # Simulación monte carlo
-                        # mc_output_file = OUTPUT_DIR / f"mc_simulation_N{num_particles}_rho{density}_T{temperature}_PBC{use_pbc}_LJ{use_lj}_Thermostat_True.npz"
+                        # Simulación monte carlo
+                        mc_output_file = OUTPUT_DIR / f"mc_simulation_N{num_particles}_rho{density}_T{temperature}_PBC{use_pbc}_LJ{use_lj}_Thermostat_True.npz"
 
-                        # mc_simulation.run_mc_simulation(num_particles=num_particles,
-                        #                             density=density,
-                        #                             temperature=temperature,
-                        #                             equil_steps=EQUIL_STEPS,
-                        #                             measure_steps=MEASURE_STEPS,
-                        #                             delta_x=DELTA_X,
-                        #                             delta_r=DELTA_R,
-                        #                             eta=ETA,
-                        #                             output_file=mc_output_file,
-                        #                             sample_stride=SAMPLE_STRIDE,
-                        #                             use_pbc=use_pbc,
-                        #                             use_lj=use_lj)
+                        mc_simulation.run_mc_simulation(num_particles=num_particles,
+                                                    density=density,
+                                                    temperature=temperature,
+                                                    equil_steps=EQUIL_STEPS,
+                                                    measure_steps=MEASURE_STEPS,
+                                                    delta_x=DELTA_X,
+                                                    delta_r=DELTA_R,
+                                                    eta=ETA,
+                                                    output_file=mc_output_file,
+                                                    sample_stride=SAMPLE_STRIDE,
+                                                    use_pbc=use_pbc,
+                                                    use_lj=use_lj)
                         
                         # Simulación dinámica molecular
                         md_output_file = OUTPUT_DIR / f"md_simulation_N{num_particles}_rho{density}_T{temperature}_PBC{use_pbc}_LJ{use_lj}_Thermostat_True.npz"

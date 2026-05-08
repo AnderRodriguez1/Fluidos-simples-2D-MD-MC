@@ -174,7 +174,7 @@ if (use_pbc) {
 		\newline
 		\textbf{Lennard-Jones}\\
 		\newline
-		$w_{int}(r) = \epsilon \left[ \left(\frac{\sigma}{r}\right)^{12} - 2\left(\frac{\sigma}{r}\right)^6 \right]$
+		$w_{int}(r) = \epsilon \left[ \left(\frac{\sigma}{r}\right)^{12} - \left(\frac{\sigma}{r}\right)^6 \right]$
 	}{
 		\insertimage[]{comparativa_potenciales.png}{width=1\textwidth}{Comparativa entre el potencial repulsivo y el de Lennard-Jones.}
 	}
@@ -413,14 +413,14 @@ if (use_pbc) {
 			\item Ambos métodos son consistentes para simular fluidos simples en 2D, alcanzando la convergencia.
 			\item El método de Monte Carlo conlleva mucho mayor costo computacional.
 			\item Se podrían mejorar los resultados de MD usando termostatos más precisos.
-			\item Se podría mitigar el decrecimiento de $T$ con CCR empleando pasos de tiempo más cortos en las listas de Verlet.
+			\item La pérdida de energía se podría mitigar usando $\delta t$ más pequeño.
 		\end{itemize}		
 	\end{block}
 
 	\begin{block}{Ampliaciones}
 		\begin{itemize}
 			\item Estudiar el sistema con otros potenciales de interacción, como el de morse o el de Yukawa.
-			\item Estudiar la dinámica de sistemas mixtos, como mezclas binarias o sistemas con partículas de diferentes tamaños.
+			\item Estudiar la dinámica de sistemas mixtos, como mezclas de partículas con diferentes propiedades.
 			\item Estudiar otras colectividades como la isobárica.
 			\item Estudiar magnitudes como el coeficiente de compresibilidad o el calor específico cerca del punto crítico.
 		\end{itemize}
@@ -428,22 +428,113 @@ if (use_pbc) {
 	\end{block}
 \end{frame}
 
+\begin{frame}[c]
+    \centering
+
+    \vspace{1em}
+    {\Huge \textbf{¿Preguntas?}}
+
+    \vspace{1.5em}
+    {\large Gracias por su atención.}
+
+
+\end{frame}
+
 \section{Backup}
 
-\begin{frame}{Backup}
+\begin{frame}{Contenidos}
+	\tableofcontentscurrent
+\end{frame}
+
+\begin{frame}{Convergencia de energía sin termostato}
+
+	\begin{columns}
+		\column{0.5\textwidth}
+		\insertimage{img/convergencia_energia_REP_Sin_termostato.png}{width=\textwidth}{Convergencia de la energía potencial media por partícula sin termostato para el potencial repulsivo. $T^*=1.0$, $\rho^*=0.8$.}
+
+		\column{0.5\textwidth}
+		\insertimage{img/convergencia_energia_LJ_Sin_termostato.png}{width=\textwidth}{Convergencia de la energía potencial media por partícula sin termostato para el potencial de Lennard-Jones. $T^*=1.0$, $\rho^*=0.8$.}
+	\end{columns}
+	
+\end{frame}
+
+\begin{frame}{Dispersión de energías}
+
+	\begin{columns}
+		\column{0.5\textwidth}
+		\insertimage{img/desviaciones_energia.png}{width=\textwidth}{Dispersión de la energía potencial media por partícula con termostato en función del número de partículas. $T^*=1.0$, $\rho^*=0.8$.}
+
+		\column{0.5\textwidth}
+		\insertimage{img/desviaciones_energia_Sin_Termostato.png}{width=\textwidth}{Dispersión de la energía potencial media por partícula sin termostato en función del número de partículas. $T^*=1.0$, $\rho^*=0.8$.}
+	\end{columns}
+	
+\end{frame}
+
+\begin{frame}{Variación de la temperatura con el potencial repulsivo}
 	\textbf{Variación de la temperatura con el potencial repulsivo}
 
 	\begin{columns}
 		
 		\begin{column}{0.5\textwidth}
-			\insertimage{img/6_T_evolucion_MD_PBCFalse_LJFalse_rho0p8.png}{width=\textwidth}{Evolución de la temperatura sin PBC para el potencial repulsivo.}
+			\insertimage{img/6_T_evolucion_MD_PBCFalse_LJFalse_rho0p8.png}{width=\textwidth}{Evolución de la temperatura sin PBC para el potencial repulsivo. $T^*=1.0$, $\rho^*=0.8$.}
 			
 		\end{column}
 
 		\begin{column}{0.5\textwidth}
-			\insertimage{img/6_T_evolucion_MD_PBCTrue_LJFalse_rho0p8.png}{width=\textwidth}{Evolución de la temperatura con PBC para el potencial repulsivo.}
+			\insertimage{img/6_T_evolucion_MD_PBCTrue_LJFalse_rho0p8.png}{width=\textwidth}{Evolución de la temperatura con PBC para el potencial repulsivo. $T^*=1.0$, $\rho^*=0.8$.}
 		\end{column}
 
 
 	\end{columns}
 \end{frame}
+
+\begin{frame}{Comparación entre MD y MC sin PBC}
+
+	\begin{columns}
+		\column{0.5\textwidth}
+		\insertimage{img/g_r_con_termostato_NoPBC_REP.png}{width=\textwidth}{Convergencia de la función de correlación de par sin PBC para el potencial repulsivo. $T^*=1.0$, $\rho^*=0.6$.}
+
+		\column{0.5\textwidth}
+		\insertimage{img/g_r_con_termostato_NoPBC_LJ.png}{width=\textwidth}{Convergencia de la función de correlación de par sin PBC para el potencial de Lennard-Jones. $T^*=1.0$, $\rho^*=0.6$.}
+	\end{columns}
+	
+\end{frame}
+
+\begin{frame}{Funciones de correlación de par sin termostato}
+    \begin{columns}[T]
+
+        % --- Columna izquierda ---
+        \begin{column}{0.48\textwidth}
+            \insertimage{img/g_r_sin_termostato_NoPBC_REP.png}%
+                {height=0.33\textheight,keepaspectratio}%
+                {$g(r)$ potencial repulsivo, sin PBC. $T^*=1.0$, $\rho^*=0.8$.}
+            \insertimage{img/g_r_sin_termostato_PBC_REP.png}%
+                {height=0.33\textheight,keepaspectratio}%
+                {$g(r)$ potencial repulsivo, con PBC. $T^*=1.0$, $\rho^*=0.8$.}
+        \end{column}
+
+        % --- Columna derecha ---
+        \begin{column}{0.48\textwidth}
+            \insertimage{img/g_r_sin_termostato_NoPBC_LJ.png}%
+                {height=0.33\textheight,keepaspectratio}%
+                {$g(r)$ Lennard-Jones, sin PBC. $T^*=1.0$, $\rho^*=0.8$.}
+            \insertimage{img/g_r_sin_termostato_PBC_LJ.png}%
+                {height=0.33\textheight,keepaspectratio}%
+                {$g(r)$ Lennard-Jones, con PBC. $T^*=1.0$, $\rho^*=0.8$.}
+        \end{column}
+
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Integral termodinámica sin termostato}
+
+	\begin{columns}
+		\column{0.5\textwidth}
+		\insertimage{img/integral_termodinamica_sin_termostato_REP.png}{width=\textwidth}{Energía potencial media del sistema inferida mediante $g(r)$ para el potencial repulsivo sin termostato. $T^*=1.0$, $\rho^*=0.8$.}
+		
+		\column{0.5\textwidth}
+		\insertimage{img/integral_termodinamica_sin_termostato_LJ.png}{width=\textwidth}{Energía potencial media del sistema inferida mediante $g(r)$ para el potencial de Lennard-Jones sin termostato. $T^*=1.0$, $\rho^*=0.8$.}
+	\end{columns}
+	
+\end{frame}
+

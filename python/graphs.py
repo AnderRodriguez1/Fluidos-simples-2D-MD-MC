@@ -4,7 +4,7 @@ import matplotlib.pyplot as plt
 
 # ===== RUTAS =====
 REPO_ROOT = Path(__file__).resolve().parent.parent
-RESULTS_DIR = REPO_ROOT / "results_comparison"
+RESULTS_DIR = REPO_ROOT / "results_g_r_comparison"
 SPECIFIC_HEAT_DIR = REPO_ROOT / "results_for_specific_heat"
 OUT_DIR = RESULTS_DIR / "plots"
 
@@ -684,10 +684,10 @@ def main():
     # report_energy_validation(all_cases)
     # plot_energy_convergence(all_cases, output_tag)
     # plot_energy_fluctuations(all_cases, output_tag)
-    # plot_gr_method_comparison(mc_cases, md_cases, all_cases, output_tag)
-    # plot_gr_potential_comparison(md_cases, all_cases, output_tag)
+    plot_gr_method_comparison(mc_cases, md_cases, all_cases, output_tag)
+    plot_gr_potential_comparison(md_cases, all_cases, output_tag)
     # plot_energy_integral_vs_n(all_cases, output_tag)
-    plot_md_temperature_evolution(md_cases, thermostat_filter, output_tag)
+    # plot_md_temperature_evolution(md_cases, thermostat_filter, output_tag)
     # plot_md_speed_and_trajectory(md_cases, output_tag)
     # specific_heat_data = load_specific_heat_series(SPECIFIC_HEAT_DIR)
     # processed_specific_heat = calculate_specific_heat(specific_heat_data)
