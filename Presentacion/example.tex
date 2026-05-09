@@ -329,6 +329,7 @@ if (use_pbc) {
 		\begin{itemize}
 			\item \textbf{Condiciones de contorno:} PBC
 			\item \textbf{Potencial:} Lennard-Jones
+			\item \textbf{Termostato de Berendsen}
 		\end{itemize}
 	\end{block}
 	\begin{block}{Constantes del Argón}
@@ -341,7 +342,7 @@ if (use_pbc) {
 		
 		\item \textbf{Densidad ($1/\sigma^2$):} $0.0865 \text{ \AA}^{-2}$ 
 		
-		\item \textbf{Tiempo ($\tau = \sigma\sqrt{m/\epsilon}$):} $2.15 \times 10^{-12} \text{ s} = 2.15 \text{ ps}$ 
+		\item \textbf{Tiempo ($\delta t = \sigma\sqrt{m/\epsilon}$):} $2.15 \times 10^{-12} \text{ s} = 2.15 \text{ ps}$ 
 		
 		\item \textbf{Velocidad ($\sqrt{\epsilon/m}$):} $\approx 158 \text{ m/s}$ 
 		
@@ -422,7 +423,7 @@ if (use_pbc) {
 			\item Estudiar el sistema con otros potenciales de interacción, como el de morse o el de Yukawa.
 			\item Estudiar la dinámica de sistemas mixtos, como mezclas de partículas con diferentes propiedades.
 			\item Estudiar otras colectividades como la isobárica.
-			\item Estudiar magnitudes como el coeficiente de compresibilidad o el calor específico cerca del punto crítico.
+			\item Estudiar magnitudes como el coeficiente de compresibilidad o el calor específico en otras colectividades.
 		\end{itemize}
 		
 	\end{block}
@@ -501,29 +502,30 @@ if (use_pbc) {
 \end{frame}
 
 \begin{frame}{Funciones de correlación de par sin termostato}
-    \begin{columns}[T]
-
-        % --- Columna izquierda ---
-        \begin{column}{0.48\textwidth}
-            \insertimage{img/g_r_sin_termostato_NoPBC_REP.png}%
-                {height=0.33\textheight,keepaspectratio}%
+    \begin{columns}
+		\column{0.5\textwidth}
+		 \insertimage{img/g_r_sin_termostato_NoPBC_REP.png}%
+                {width=\textwidth,keepaspectratio}%
                 {$g(r)$ potencial repulsivo, sin PBC. $T^*=1.0$, $\rho^*=0.8$.}
-            \insertimage{img/g_r_sin_termostato_PBC_REP.png}%
-                {height=0.33\textheight,keepaspectratio}%
-                {$g(r)$ potencial repulsivo, con PBC. $T^*=1.0$, $\rho^*=0.8$.}
-        \end{column}
-
-        % --- Columna derecha ---
-        \begin{column}{0.48\textwidth}
-            \insertimage{img/g_r_sin_termostato_NoPBC_LJ.png}%
-                {height=0.33\textheight,keepaspectratio}%
+		\column{0.5\textwidth}
+				\insertimage{img/g_r_sin_termostato_NoPBC_LJ.png}%
+                {width=\textwidth,keepaspectratio}%
                 {$g(r)$ Lennard-Jones, sin PBC. $T^*=1.0$, $\rho^*=0.8$.}
-            \insertimage{img/g_r_sin_termostato_PBC_LJ.png}%
-                {height=0.33\textheight,keepaspectratio}%
-                {$g(r)$ Lennard-Jones, con PBC. $T^*=1.0$, $\rho^*=0.8$.}
-        \end{column}
+	\end{columns}
+\end{frame}
 
-    \end{columns}
+\begin{frame}{Funciones de correlación de par sin termostato}
+	\begin{columns}
+		\column{0.5\textwidth}
+		 \insertimage{img/g_r_sin_termostato_PBC_REP.png}%
+                {width=\textwidth,keepaspectratio}%
+                {$g(r)$ potencial repulsivo, con PBC. $T^*=1.0$, $\rho^*=0.8$.}
+		\column{0.5\textwidth}
+				\insertimage{img/g_r_sin_termostato_PBC_LJ.png}%
+                {width=\textwidth,keepaspectratio}%
+                {$g(r)$ Lennard-Jones, con PBC. $T^*=1.0$, $\rho^*=0.8$.}
+	\end{columns}
+	
 \end{frame}
 
 \begin{frame}{Integral termodinámica sin termostato}
