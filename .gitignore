@@ -41,6 +41,16 @@ env/
 # OS
 .DS_Store
 Thumbs.db
+*.pyd
+*.dylib
+*.dll
+*.npz
+*.gif
+*.mp4
+.cache/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
 
 # Project specific
 *.log
