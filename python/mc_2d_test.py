@@ -1,6 +1,7 @@
-from mdmc import mdmc_core as mdmc
 import matplotlib.pyplot as plt
 import numpy as np
+from mdmc import mdmc_core as mdmc
+
 
 def test_system():
     system = mdmc.System(num_particles=1000, density=0.4, temperature=1.0, use_lj=True, use_pbc=True)
@@ -9,9 +10,9 @@ def test_system():
     for _ in range(10000):
         mcsimulation.mc_step()
         mcsimulation.adjust_eta()
-        
+
     print(f"Acceptance rate: {mcsimulation.acceptance_rate:.2f}, Eta: {mcsimulation.eta:.4f}")
-    
+
     for _ in range(1000):
         mcsimulation.mc_step()
     print(f"Tamaño del sistema: {system.side_length:.2f} x {system.side_length:.2f}")
@@ -20,6 +21,7 @@ def test_system():
 
     potential_energy = system.total_potential_energy() / system.num_particles
     print(f"Energia potencial total: {potential_energy:.4f}")
+
 
 if __name__ == "__main__":
     test_system()

@@ -1,10 +1,11 @@
-from mdmc import mdmc_core as mdmc
-import numpy as np
-import tqdm
 from pathlib import Path
 
-def run_mc_simulation(num_particles, density, temperature, equil_steps, measure_steps, eta, output_file,
-                      delta_x, delta_r,seed=None, sample_stride=100, use_pbc=False, use_lj=False):
+import numpy as np
+import tqdm
+from mdmc import mdmc_core as mdmc
+
+
+def run_mc_simulation(num_particles, density, temperature, equil_steps, measure_steps, eta, output_file, delta_x, delta_r, seed=None, sample_stride=100, use_pbc=False, use_lj=False):
     """
     Ejecuta la simulación de Monte Carlo para un sistema de partículas en 2D y genera un .npz con los resultados.
     """
@@ -16,7 +17,6 @@ def run_mc_simulation(num_particles, density, temperature, equil_steps, measure_
         mcsimulation = mdmc.MCSimulation(system, eta=eta)
 
     observables = mdmc.Observables(system, delta_x, delta_r)
-
 
     # Ajustar eta
     patience = 10
@@ -34,8 +34,6 @@ def run_mc_simulation(num_particles, density, temperature, equil_steps, measure_
                 break
         else:
             patience_counter = 0
-
-
 
     # Fase de equilibrio
     chunks = 1000 if equil_steps >= 1000 else 1
@@ -73,29 +71,30 @@ def run_mc_simulation(num_particles, density, temperature, equil_steps, measure_
 
     u_int_mean = observables.get_mean_potential_energy() / num_particles
     u_int_dispersion = observables.get_potential_energy_dispersion() / num_particles
-    total_energy_mean = observables.get_mean_total_energy() / num_particles + temperature # La energía total incluye la cinética, que para un gas ideal es T por partícula
+    total_energy_mean = observables.get_mean_total_energy() / num_particles + temperature  # La energía total incluye la cinética, que para un gas ideal es T por partícula
 
     output_path = Path(output_file)
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    np.savez(output_path,
-             method="mc",
-             pbc=use_pbc,
-             lj=use_lj,
-             num_particles=num_particles,
-             density=density,
-             temperature=temperature,
-             equil_steps=equil_steps,
-             measure_steps=measure_steps,
-             sample_stride=sample_stride,
-             eta=eta,
-             delta_x=delta_x,
-             delta_r=delta_r,
-             x_values=observables.get_x_values(),
-             y_values=observables.get_y_values(),
-             r_values=observables.get_r_values(),
-             g_r=observables.get_g_r(),
-             density_profile=observables.get_density(),
-             u_int_mean=u_int_mean,
-             u_int_dispersion=u_int_dispersion,
-             total_energy_mean=total_energy_mean)
-    
+    np.savez(
+        output_path,
+        method="mc",
+        pbc=use_pbc,
+        lj=use_lj,
+        num_particles=num_particles,
+        density=density,
+        temperature=temperature,
+        equil_steps=equil_steps,
+        measure_steps=measure_steps,
+        sample_stride=sample_stride,
+        eta=eta,
+        delta_x=delta_x,
+        delta_r=delta_r,
+        x_values=observables.get_x_values(),
+        y_values=observables.get_y_values(),
+        r_values=observables.get_r_values(),
+        g_r=observables.get_g_r(),
+        density_profile=observables.get_density(),
+        u_int_mean=u_int_mean,
+        u_int_dispersion=u_int_dispersion,
+        total_energy_mean=total_energy_mean,
+    )

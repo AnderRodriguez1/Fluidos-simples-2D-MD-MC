@@ -1,27 +1,14 @@
-from mdmc import mdmc_core as mdmc
-import tqdm
-import numpy as np
 import os
+
 import matplotlib.pyplot as plt
+import numpy as np
+import tqdm
 from matplotlib import animation
+from mdmc import mdmc_core as mdmc
 
 
-def test_system(
-    save_gif=True,
-    gif_path="results/md_simulation.gif",
-    fps=25,
-    steps_per_frame=50,
-    chunks=1000
-):
-    system = mdmc.System(
-        num_particles=1000,
-        density=0.5,
-        temperature=1.0,
-        r_int=1.0,
-        r_cut=3.0,
-        use_pbc=False,
-        use_lj=True
-    )
+def test_system(save_gif=True, gif_path="results/md_simulation.gif", fps=25, steps_per_frame=50, chunks=1000):
+    system = mdmc.System(num_particles=1000, density=0.5, temperature=1.0, r_int=1.0, r_cut=3.0, use_pbc=False, use_lj=True)
 
     system.initialize_particles_random()
     system.initialize_velocities()

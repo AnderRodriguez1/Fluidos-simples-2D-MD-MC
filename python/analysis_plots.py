@@ -1,7 +1,8 @@
-from pathlib import Path
 import argparse
-import numpy as np
+from pathlib import Path
+
 import matplotlib.pyplot as plt
+import numpy as np
 
 
 def _load_case(path):
@@ -34,9 +35,7 @@ def _integrals(case):
 
 
 def _build_parser():
-    parser = argparse.ArgumentParser(
-        description="Analisis de resultados MC/MD: convergencia con N, comparacion MC vs MD e integrales de g(r)."
-    )
+    parser = argparse.ArgumentParser(description="Analisis de resultados MC/MD: convergencia con N, comparacion MC vs MD e integrales de g(r).")
     parser.add_argument("--summary", type=str, default="results/campaign_summary.npz")
     parser.add_argument("--plots-dir", type=str, default="results/plots")
     parser.add_argument("--tag", type=str, default="campaign")
@@ -54,7 +53,7 @@ def main():
 
     plots_dir = Path(args.plots_dir)
     plots_dir.mkdir(parents=True, exist_ok=True)
-    
+
     gr_dir = plots_dir / "g_r"
     gr_dir.mkdir(parents=True, exist_ok=True)
 
@@ -70,7 +69,7 @@ def main():
     # Plot g(r) individual loops
     for case in cases:
         plt.figure(figsize=(7, 4))
-        plt.plot(case["r"], case["g_r"], color="purple" if case["method"]=="mc" else "orange")
+        plt.plot(case["r"], case["g_r"], color="purple" if case["method"] == "mc" else "orange")
         plt.xlabel("r")
         plt.ylabel("g(r)")
         plt.title(f"Func. de Correlacion de Par g(r) ({case['method'].upper()}, N={case['N']}, rho={case['rho']})")
@@ -144,13 +143,7 @@ def main():
     plt.figure(figsize=(8, 5))
     for method, method_cases in by_method.items():
         integral_values = [_integrals(case)[0] for case in method_cases]
-        plt.plot(
-            [c["N"] for c in method_cases], 
-            integral_values, 
-            marker="^", 
-            linestyle="", 
-            label=f"{method.upper()}  integral g(r)"
-        )
+        plt.plot([c["N"] for c in method_cases], integral_values, marker="^", linestyle="", label=f"{method.upper()}  integral g(r)")
     plt.xlabel("N")
     plt.ylabel("Integral g(r)")
     plt.title("Integral de g(r) frente a N")
@@ -165,11 +158,7 @@ def main():
     print("Resultados de integrales por caso:")
     for case in sorted(cases, key=lambda item: (item["method"], item["N"])):
         integral_gr, integral_weighted = _integrals(case)
-        print(
-            f"{case['method'].upper()} N={case['N']}: "
-            f"Integral g(r)={integral_gr:.6f}, "
-            f"Integral 2*pi*rho*r*g(r)={integral_weighted:.6f}"
-        )
+        print(f"{case['method'].upper()} N={case['N']}: Integral g(r)={integral_gr:.6f}, Integral 2*pi*rho*r*g(r)={integral_weighted:.6f}")
 
     print(f"Plots guardados en: {plots_dir}")
 

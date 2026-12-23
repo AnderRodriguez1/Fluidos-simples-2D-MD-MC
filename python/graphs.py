@@ -1,6 +1,7 @@
 from pathlib import Path
-import numpy as np
+
 import matplotlib.pyplot as plt
+import numpy as np
 
 # ===== RUTAS =====
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -69,6 +70,7 @@ def _density_tag_from_cases(cases):
     if len(rhos) == 1:
         return f"_rho{_format_density_for_filename(rhos[0])}"
     return "_rhoMixed"
+
 
 def load_case(path: Path):
     if not path.exists():
@@ -205,10 +207,7 @@ def plot_trajectory(out_path, case):
     plt.scatter([x_path[-1]], [y_path[-1]], color="red", s=35, label="Fin", zorder=3)
     plt.xlabel("x")
     plt.ylabel("y")
-    plt.title(
-        f"Trayectoria partícula idx={case.get('trajectory_particle_index')} | N={case['N']}"
-        f" | {'PBC' if case['pbc'] else 'No PBC'} | {'LJ' if case['use_lj'] else 'Rep'}"
-    )
+    plt.title(f"Trayectoria partícula idx={case.get('trajectory_particle_index')} | N={case['N']} | {'PBC' if case['pbc'] else 'No PBC'} | {'LJ' if case['use_lj'] else 'Rep'}")
     plt.grid(alpha=0.3)
     plt.axis("equal")
     plt.legend()
@@ -216,20 +215,22 @@ def plot_trajectory(out_path, case):
     plt.savefig(out_path, dpi=300)
     return True
 
+
 def compute_energy_from_gr(r, g_r, density, use_lj=False):
     """Infiere la energia potencial con la integral de g(r) y la densidad"""
     valid_idx = r > 0
     r_valid = r[valid_idx]
-    
+
     if use_lj:
         # V(r) = r^{-12} - r^{-6}. Al multiplicar por r, queda r^{-11} - r^{-5}
         v_r = (1.0 / (r_valid**11)) - (1.0 / (r_valid**5))
     else:
         # V(r) = r^{-6}. Al multiplicar por r, queda r^{-5}
         v_r = 1.0 / (r_valid**5)
-        
+
     integrand = np.pi * density * g_r[valid_idx] * v_r
     return np.trapezoid(integrand, r_valid)
+
 
 def get_style(method, pbc, use_lj):
     """Devuelve color y estilo de linea para cada combinacion"""
@@ -243,8 +244,9 @@ def get_style(method, pbc, use_lj):
     linestyle = "-" if pbc else "--"
     fillstyle = "full" if pbc else "none"
     label = f"{method.upper()} | {'PBC' if pbc else 'No PBC'} | {'LJ' if use_lj else 'Rep'}"
-    
+
     return {"color": color, "marker": marker, "linestyle": linestyle, "fillstyle": fillstyle, "label": label}
+
 
 def extract_series(cases, method, pbc, use_lj):
     """Filtra y extrae N y el valor de interes"""
@@ -473,17 +475,11 @@ def plot_md_temperature_evolution(md_cases, thermostat_filter, output_tag):
 def plot_md_speed_and_trajectory(md_cases, output_tag):
     velocity_bins = 60
     for case in md_cases:
-        suffix = (
-            f"N{case['N']}_rho{_format_density_for_filename(case['rho'])}"
-            f"_PBC{case['pbc']}_LJ{case['use_lj']}"
-        )
+        suffix = f"N{case['N']}_rho{_format_density_for_filename(case['rho'])}_PBC{case['pbc']}_LJ{case['use_lj']}"
 
         all_speed = case.get("all_speed_once")
         if all_speed is not None and all_speed.size > 0:
-            title_all = (
-                f"MD velocidades (medición única de todas las partículas) | N={case['N']}"
-                f" | {'PBC' if case['pbc'] else 'No PBC'} | {'LJ' if case['use_lj'] else 'Rep'}"
-            )
+            title_all = f"MD velocidades (medición única de todas las partículas) | N={case['N']} | {'PBC' if case['pbc'] else 'No PBC'} | {'LJ' if case['use_lj'] else 'Rep'}"
             plot_speed_histogram(
                 OUT_DIR / f"7_velocidad_all_once_{suffix}{output_tag}.png",
                 all_speed,
@@ -495,11 +491,7 @@ def plot_md_speed_and_trajectory(md_cases, output_tag):
         tracked_speed = case.get("tracked_speed_history")
         if tracked_speed is not None and tracked_speed.size > 0:
             tracked_idx = case.get("tracked_particle_index")
-            title_tracked = (
-                f"MD velocidad partícula individual (historial temporal) | idx={tracked_idx}"
-                f" | N={case['N']} | {'PBC' if case['pbc'] else 'No PBC'}"
-                f" | {'LJ' if case['use_lj'] else 'Rep'}"
-            )
+            title_tracked = f"MD velocidad partícula individual (historial temporal) | idx={tracked_idx} | N={case['N']} | {'PBC' if case['pbc'] else 'No PBC'} | {'LJ' if case['use_lj'] else 'Rep'}"
             plot_speed_histogram(
                 OUT_DIR / f"8_velocidad_tracked_{suffix}{output_tag}.png",
                 tracked_speed,
@@ -509,6 +501,7 @@ def plot_md_speed_and_trajectory(md_cases, output_tag):
             )
 
         plot_trajectory(OUT_DIR / f"9_trayectoria_{suffix}{output_tag}.png", case)
+
 
 def load_specific_heat_series(results_dir):
     """
@@ -557,7 +550,6 @@ def load_specific_heat_series(results_dir):
                 energy_dispersion = float(np.array(data["e_total_dispersion"]).item()) if "e_total_dispersion" in files else None
                 energy_dispersion_source = "e_total_dispersion"
 
-
             extracted.append(
                 {
                     "file": npz_path.name,
@@ -576,6 +568,7 @@ def load_specific_heat_series(results_dir):
     extracted.sort(key=lambda row: (row["temperature"], row["file"]))
     return extracted
 
+
 def calculate_specific_heat(extracted_data):
     # Agrupar por metodo
     data_mc = sorted([row for row in extracted_data if row["method"] == "mc"], key=lambda k: k["temperature"])
@@ -584,17 +577,19 @@ def calculate_specific_heat(extracted_data):
     processed_data = {"mc": [], "md": []}
     for row in data_mc:
         T = row["temperature"]
-        dispersion_per_particle =  row["energy_dispersion"]
+        dispersion_per_particle = row["energy_dispersion"]
         cv_exceso = dispersion_per_particle**2 * row["number_particles"] / T**2
-        cv_ideal = 1.0 
+        cv_ideal = 1.0
         cv_fluctuaciones = cv_ideal + cv_exceso
-        processed_data["mc"].append({
-            "temperature": T,
-            "energy_mean": row["energy_mean"],
-            "cv_fluctuaciones": cv_fluctuaciones,
-        })
+        processed_data["mc"].append(
+            {
+                "temperature": T,
+                "energy_mean": row["energy_mean"],
+                "cv_fluctuaciones": cv_fluctuaciones,
+            }
+        )
 
-    if (len(processed_data["mc"]) >= 2):
+    if len(processed_data["mc"]) >= 2:
         T_mc = [r["temperature"] for r in processed_data["mc"]]
         E_mc = [r["energy_mean"] for r in processed_data["mc"]]
         cv_gradient_mc = np.gradient(E_mc, T_mc)
@@ -602,12 +597,14 @@ def calculate_specific_heat(extracted_data):
             row["cv_gradient"] = cv_gradient_mc[i]
 
     for row in data_md:
-        processed_data["md"].append({
-            "temperature": row["temperature"],
-            "energy_mean": row["energy_mean"],
-            "energy_dispersion": row["energy_dispersion"],
-        })
-    
+        processed_data["md"].append(
+            {
+                "temperature": row["temperature"],
+                "energy_mean": row["energy_mean"],
+                "energy_dispersion": row["energy_dispersion"],
+            }
+        )
+
     if len(processed_data["md"]) >= 2:
         T_md = [r["temperature"] for r in processed_data["md"]]
         E_md = [r["energy_mean"] for r in processed_data["md"]]
@@ -616,15 +613,16 @@ def calculate_specific_heat(extracted_data):
             row["cv_gradient"] = cv_gradient_md[i]
     return processed_data
 
+
 def plot_specific_heat(processed_data):
     # 1. Grafica: Energia Media vs Temperatura
     plt.figure(figsize=(9, 6))
-    
+
     if processed_data["mc"]:
         T_mc = np.array([r["temperature"] for r in processed_data["mc"]])
         E_mc = np.array([r["energy_mean"] for r in processed_data["mc"]])
         plt.plot(T_mc, E_mc, "o-", color="purple", label="MC", markersize=6)
-        
+
     if processed_data["md"]:
         T_md = np.array([r["temperature"] for r in processed_data["md"]])
         E_md = np.array([r["energy_mean"] for r in processed_data["md"]])
@@ -639,12 +637,12 @@ def plot_specific_heat(processed_data):
 
     # 2. Grafica: Calor Específico vs Temperatura
     plt.figure(figsize=(9, 6))
-    
+
     if processed_data["mc"]:
         T_mc = [r["temperature"] for r in processed_data["mc"]]
         Cv_fluct = [r["cv_fluctuaciones"] for r in processed_data["mc"]]
         cv_grad = [r["cv_gradient"] for r in processed_data["mc"]]
-        
+
         plt.plot(T_mc, Cv_fluct, "o-", color="blue", label="MC (por Dispersión)")
         plt.plot(T_mc, cv_grad, "o--", color="cyan", label="MC (por Gradiente)")
 
@@ -662,6 +660,7 @@ def plot_specific_heat(processed_data):
     plt.tight_layout()
     plt.savefig(OUT_DIR / "specific_heat_cv_vs_T.png", dpi=300)
 
+
 def main():
     # Filtro de termostato para las graficas:
     # - "all": todos los archivos
@@ -676,10 +675,7 @@ def main():
         print(f"No se encontraron simulaciones con thermostat_filter={thermostat_filter} en la carpeta results.")
         return
 
-    print(
-        f"Filtro thermostat={thermostat_filter} | "
-        f"MC casos: {len(mc_cases)} | MD casos: {len(md_cases)}"
-    )
+    print(f"Filtro thermostat={thermostat_filter} | MC casos: {len(mc_cases)} | MD casos: {len(md_cases)}")
 
     # report_energy_validation(all_cases)
     # plot_energy_convergence(all_cases, output_tag)
@@ -694,9 +690,10 @@ def main():
     # plot_specific_heat(processed_specific_heat)
 
     print(f"\n¡Análisis completado! Revisa la carpeta {OUT_DIR} para ver los resultados.")
-    
+
     # Mostrar gráficos en secuencia/pantalla al finalizar
     plt.show()
+
 
 if __name__ == "__main__":
     main()

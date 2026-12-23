@@ -1,10 +1,13 @@
 """
 Test del modulo mdmc_core (C++ con pybind11).
 """
-from mdmc import mdmc_core as mdmc
-import matplotlib.pyplot as plt
-import matplotlib.patches as patches
+
 import math
+
+import matplotlib.pyplot as plt
+from matplotlib import patches
+from mdmc import mdmc_core as mdmc
+
 
 def test_system():
     try:
@@ -30,12 +33,7 @@ def test_system():
         fig, ax = plt.subplots(figsize=(7, 7))
 
         for xi, yi in zip(system.x, system.y):
-            particle = patches.Circle(
-                (xi, yi), particle_radius,
-                edgecolor='black',
-                facecolor='tab:blue',
-                alpha=0.8
-            )
+            particle = patches.Circle((xi, yi), particle_radius, edgecolor="black", facecolor="tab:blue", alpha=0.8)
             ax.add_patch(particle)
 
         # Escalar flechas para que la mayor tenga longitud visual controlada.
@@ -45,23 +43,11 @@ def test_system():
         u = [vxi * velocity_scale for vxi in system.vx]
         v = [vyi * velocity_scale for vyi in system.vy]
 
-        ax.quiver(
-            system.x,
-            system.y,
-            u,
-            v,
-            angles='xy',
-            scale_units='xy',
-            scale=1,
-            color='tab:red',
-            width=0.004,
-            alpha=0.9,
-            zorder=3
-        )
+        ax.quiver(system.x, system.y, u, v, angles="xy", scale_units="xy", scale=1, color="tab:red", width=0.004, alpha=0.9, zorder=3)
 
         ax.set_xlim(0, system.side_length)
         ax.set_ylim(0, system.side_length)
-        ax.set_aspect('equal', adjustable='box')
+        ax.set_aspect("equal", adjustable="box")
         ax.set_xlabel("x")
         ax.set_ylabel("y")
         ax.set_title("Inicializacion 2D de particulas")
@@ -72,7 +58,9 @@ def test_system():
     except Exception as e:
         print("Test de System: FALLIDO", e)
         import traceback
+
         traceback.print_exc()
+
 
 if __name__ == "__main__":
     test_system()

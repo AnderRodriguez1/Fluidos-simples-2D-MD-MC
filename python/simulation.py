@@ -1,7 +1,7 @@
-from pathlib import Path
 import argparse
-import numpy as np
+from pathlib import Path
 
+import numpy as np
 from mdmc import mdmc_core as mdmc
 
 
@@ -142,9 +142,7 @@ def _parse_n_list(raw_n):
 
 
 def _build_parser():
-    parser = argparse.ArgumentParser(
-        description="Campana MC/MD con guardado de observables extendidos."
-    )
+    parser = argparse.ArgumentParser(description="Campana MC/MD con guardado de observables extendidos.")
 
     parser.add_argument("--methods", type=str, default="mc,md", help="Metodos: mc, md o ambos separados por coma.")
     parser.add_argument("--N-list", type=str, default="64,100,144", help="Lista de N separada por comas.")

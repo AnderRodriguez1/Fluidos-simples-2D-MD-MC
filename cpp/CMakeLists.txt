@@ -32,7 +32,7 @@ target_include_directories(mdmc_core PRIVATE include)
 # MSVC no define ssize_t (es POSIX). pybind11 3.x lo necesita.
 if(MSVC)
     target_compile_definitions(mdmc_core PRIVATE ssize_t=ptrdiff_t)
-    target_compile_options(mdmc_core PRIVATE 
+    target_compile_options(mdmc_core PRIVATE
         $<$<CONFIG:Release>:/O2 /arch:AVX2>
         $<$<CONFIG:Debug>:/Od>
     )
